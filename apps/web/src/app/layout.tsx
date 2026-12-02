@@ -8,7 +8,9 @@ import { ServiceWorkerRegister } from "../components/pwa/service-worker-register
 import { AuthProvider } from "../lib/auth/auth-context";
 import {
   SITE_DESCRIPTION,
+  SITE_HEADLINE,
   SITE_NAME,
+  SITE_TAGLINE,
   SITE_URL,
   THEME_COLOR_DARK,
   THEME_COLOR_LIGHT,
@@ -27,14 +29,21 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Vagas na metalurgia e estruturas metálicas`,
+    default: `${SITE_NAME} | ${SITE_HEADLINE}`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
-  openGraph: { type: "website", locale: "pt_BR", siteName: SITE_NAME },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    description:
+      "O ponto de encontro de profissionais, empresas e oportunidades da construção metálica.",
+  },
   twitter: { card: "summary_large_image" },
 };
 

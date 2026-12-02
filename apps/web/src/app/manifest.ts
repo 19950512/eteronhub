@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { BRAND_INK, SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
+import { BRAND_INK, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "../lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${SITE_NAME} — Vagas na metalurgia`,
+    name: `${SITE_NAME} — ${SITE_TAGLINE.replace(/\.$/, "")}`,
     short_name: SITE_NAME,
     description: SITE_DESCRIPTION,
     lang: "pt-BR",

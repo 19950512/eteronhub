@@ -53,8 +53,8 @@ export default function RegisterCompanyPage(): JSX.Element {
   return (
     <AuthShell
       image={marketImages.steelAssembly}
-      headline="Encontre mão de obra qualificada para sua obra."
-      description="Publique vagas para soldadores, caldeireiros, montadores e serralheiros. Sua empresa só aparece para quem desbloquear a vaga."
+      headline="Grandes negócios começam com boas conexões."
+      description="Apresente sua empresa ao universo da construção metálica e encontre profissionais de toda a cadeia. Nas vagas, o nome da empresa só aparece para quem desbloquear o contato."
       highlights={[
         "Vagas revisadas antes de publicar",
         "Empresa anônima na listagem",
@@ -63,9 +63,9 @@ export default function RegisterCompanyPage(): JSX.Element {
     >
       <div className="auth-card-header">
         <span className="eyebrow">Para empresas</span>
-        <h1>Cadastre sua empresa</h1>
+        <h1>Crie o perfil da sua empresa</h1>
         <p className="text-muted">
-          Leva poucos minutos. Depois é só publicar sua primeira vaga.
+          Leva poucos minutos. Depois é só divulgar sua primeira oportunidade.
         </p>
       </div>
       <form className="form" onSubmit={handleSubmit}>
@@ -139,7 +139,7 @@ export default function RegisterCompanyPage(): JSX.Element {
           disabled={submitting}
         >
           {submitting && <Spinner />}
-          {submitting ? "Cadastrando..." : "Criar conta da empresa"}
+          {submitting ? "Cadastrando..." : "Cadastrar minha empresa"}
         </button>
       </form>
       <p className="text-sm text-muted text-center">

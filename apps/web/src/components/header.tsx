@@ -64,7 +64,7 @@ export function Header(): JSX.Element {
                 Entrar
               </Link>
               <Link href="/cadastro/trabalhador" className="btn btn-primary btn-sm">
-                Criar conta
+                Criar perfil
               </Link>
             </>
           )}
@@ -129,7 +129,7 @@ export function Header(): JSX.Element {
               <>
                 <Link href="/cadastro/trabalhador" className="btn btn-primary btn-block">
                   <UserRoundPlus aria-hidden="true" />
-                  Criar conta de trabalhador
+                  Criar perfil profissional
                 </Link>
                 <Link href="/cadastro/empresa" className="btn btn-secondary btn-block">
                   Cadastrar minha empresa

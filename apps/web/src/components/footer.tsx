@@ -11,18 +11,20 @@ export function Footer(): JSX.Element {
               <Logo />
             </span>
             <p style={{ maxWidth: "36ch" }}>
-              O marketplace da metalurgia e das estruturas metálicas. Vagas moderadas,
-              pagamento via Pix e contato direto com quem contrata.
+              O ponto de encontro de profissionais e empresas da construção metálica. Um
+              espaço dedicado à conexão, à valorização do trabalho e ao desenvolvimento de
+              todo o setor.
             </p>
+            <p style={{ color: "#fff", fontWeight: 600 }}>Conexões que constroem.</p>
           </div>
           <div>
-            <h2 className="footer-title">Trabalhadores</h2>
+            <h2 className="footer-title">Profissionais</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/vagas">Buscar vagas</Link>
+                <Link href="/vagas">Buscar oportunidades</Link>
               </li>
               <li>
-                <Link href="/cadastro/trabalhador">Criar conta</Link>
+                <Link href="/cadastro/trabalhador">Criar meu perfil</Link>
               </li>
               <li>
                 <Link href="/painel/creditos">Comprar créditos</Link>
@@ -33,10 +35,10 @@ export function Footer(): JSX.Element {
             <h2 className="footer-title">Empresas</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/cadastro/empresa">Cadastrar empresa</Link>
+                <Link href="/cadastro/empresa">Cadastrar minha empresa</Link>
               </li>
               <li>
-                <Link href="/empresa/vagas/nova">Publicar vaga</Link>
+                <Link href="/empresa/vagas/nova">Divulgar uma oportunidade</Link>
               </li>
               <li>
                 <Link href="/login">Entrar</Link>
@@ -46,6 +48,9 @@ export function Footer(): JSX.Element {
           <div>
             <h2 className="footer-title">Institucional</h2>
             <ul className="footer-links">
+              <li>
+                <Link href="/sobre">Sobre o Eteron Hub</Link>
+              </li>
               <li>
                 <Link href="/termos-de-uso">Termos de Uso</Link>
               </li>

@@ -1,6 +1,8 @@
 export const SITE_NAME = "Eteron Hub";
+export const SITE_TAGLINE = "Conexões que constroem.";
+export const SITE_HEADLINE = "O mundo da estrutura metálica se encontra aqui";
 export const SITE_DESCRIPTION =
-  "Marketplace da metalurgia e estruturas metálicas: vagas moderadas para soldadores, caldeireiros, montadores e serralheiros, com contato direto com a empresa.";
+  "Conecte-se com profissionais e empresas da construção metálica, da engenharia à montagem. Crie seu perfil, apresente sua empresa e descubra novas oportunidades no setor.";
 
 // why: Open Graph exige URL absoluta; sem a variável usamos o domínio de produção
 // (deploy/vps/docker-compose.yml) para o preview no WhatsApp nunca apontar para localhost.

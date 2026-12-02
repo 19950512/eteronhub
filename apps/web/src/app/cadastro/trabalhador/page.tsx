@@ -43,19 +43,20 @@ export default function RegisterWorkerPage(): JSX.Element {
   return (
     <AuthShell
       image={marketImages.grindingSparks}
-      headline="Sua próxima obra começa aqui."
-      description="Vagas de soldagem, caldeiraria, montagem e estruturas metálicas, com salário à vista e contato direto com a empresa."
+      headline="Seu lugar no mundo da estrutura metálica."
+      description="Independentemente da sua especialidade ou do momento da sua carreira, o Eteron Hub é um espaço para apresentar seu trabalho, construir conexões e descobrir novas possibilidades."
       highlights={[
-        "Busque vagas sem precisar de cadastro",
-        "Créditos via Pix",
-        "Contato direto com quem contrata",
+        "Apresente sua experiência e especialidades",
+        "Busque oportunidades sem precisar de cadastro",
+        "Contato direto com a empresa",
       ]}
     >
       <div className="auth-card-header">
-        <span className="eyebrow">Para trabalhadores</span>
-        <h1>Crie sua conta</h1>
+        <span className="eyebrow">Para profissionais</span>
+        <h1>Crie seu perfil profissional</h1>
         <p className="text-muted">
-          Com a conta você compra créditos e desbloqueia o contato das empresas.
+          Faça parte de quem projeta, fabrica, monta e constrói em aço. Com o perfil, você
+          também desbloqueia o contato das empresas nas vagas.
         </p>
       </div>
       <form className="form" onSubmit={handleSubmit}>
@@ -117,7 +118,7 @@ export default function RegisterWorkerPage(): JSX.Element {
           disabled={submitting}
         >
           {submitting && <Spinner />}
-          {submitting ? "Cadastrando..." : "Criar minha conta"}
+          {submitting ? "Cadastrando..." : "Criar meu perfil"}
         </button>
       </form>
       <p className="text-sm text-muted text-center">
