@@ -5,6 +5,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
 import { PrivacyPanel } from "../../../components/legal/privacy-panel";
+import {
+  AreaSelect,
+  PublicProfileToggle,
+} from "../../../components/profile/public-profile-fields";
 import { PageHeader } from "../../../components/ui/page-header";
 import { Spinner } from "../../../components/ui/spinner";
 import { ApiRequestError } from "../../../lib/api/client";
@@ -18,6 +22,7 @@ import { useAuth } from "../../../lib/auth/auth-context";
 import { RequireRole } from "../../../lib/auth/require-role";
 import { formatPhone } from "../../../lib/format";
 import {
+  BRAZILIAN_STATES,
   WORKER_BIO_MAX_LENGTH,
   WORKER_MAX_SEGMENTS,
   WORKER_MAX_SOFTWARES,
@@ -34,6 +39,11 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
   const [bio, setBio] = useState(profile.bio ?? "");
   const [segments, setSegments] = useState<string[]>(profile.segments);
   const [softwares, setSoftwares] = useState<WorkerSoftware[]>(profile.softwares);
+  const [headline, setHeadline] = useState(profile.headline ?? "");
+  const [area, setArea] = useState(profile.area ?? "");
+  const [city, setCity] = useState(profile.city ?? "");
+  const [uf, setUf] = useState(profile.state ?? "");
+  const [publicProfile, setPublicProfile] = useState(profile.publicProfile);
   const [softwareName, setSoftwareName] = useState("");
   const [softwareVersion, setSoftwareVersion] = useState("");
   const [softwareError, setSoftwareError] = useState<string | null>(null);
@@ -79,11 +89,21 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
         bio: bio.trim() || null,
         segments,
         softwares,
+        headline: headline.trim() || null,
+        area: area || null,
+        city: city.trim() || null,
+        state: uf || null,
+        publicProfile,
       });
       setPhone(formatPhone(updated.phone));
       setBio(updated.bio ?? "");
       setSegments(updated.segments);
       setSoftwares(updated.softwares);
+      setHeadline(updated.headline ?? "");
+      setArea(updated.area ?? "");
+      setCity(updated.city ?? "");
+      setUf(updated.state ?? "");
+      setPublicProfile(updated.publicProfile);
       setSaved(true);
     } catch (err) {
       setError(errorMessage(err, "Não foi possível salvar o perfil"));
@@ -97,11 +117,71 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
   return (
     <form className="form" onSubmit={handleSubmit}>
       <fieldset className="fieldset">
+        <legend className="fieldset-legend">Perfil profissional</legend>
+        <Field
+          id="headline"
+          label="Especialidade ou cargo"
+          hint="Como você quer ser apresentado. Ex.: Engenheira calculista, Montador de estruturas"
+          optional
+        >
+          <input
+            id="headline"
+            maxLength={80}
+            aria-describedby="headline-hint"
+            value={headline}
+            onChange={(e) => {
+              setHeadline(e.target.value);
+              setSaved(false);
+            }}
+          />
+        </Field>
+        <AreaSelect
+          value={area}
+          onChange={(value) => {
+            setArea(value);
+            setSaved(false);
+          }}
+        />
+        <div className="field-row">
+          <Field id="city" label="Cidade" optional>
+            <input
+              id="city"
+              autoComplete="address-level2"
+              maxLength={100}
+              placeholder="Ex.: Betim"
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setSaved(false);
+              }}
+            />
+          </Field>
+          <Field id="state" label="Estado (UF)" optional>
+            <select
+              id="state"
+              value={uf}
+              onChange={(e) => {
+                setUf(e.target.value);
+                setSaved(false);
+              }}
+            >
+              <option value="">UF</option>
+              {BRAZILIAN_STATES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className="fieldset">
         <legend className="fieldset-legend">Contato</legend>
         <Field
           id="phone"
           label="Telefone / WhatsApp"
-          hint="Com DDD. Ex.: (11) 98765-4321"
+          hint="Com DDD. Ex.: (11) 98765-4321. Não aparece no perfil público."
           optional
         >
           <input
@@ -241,6 +321,21 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
         )}
       </fieldset>
 
+      <PublicProfileToggle
+        role="WORKER"
+        checked={publicProfile}
+        onChange={(checked) => {
+          setPublicProfile(checked);
+          setSaved(false);
+        }}
+        publicHref={profile.publicProfile ? `/profissionais/${profile.id}` : null}
+      />
+      {publicProfile && (!headline.trim() || !area || !city.trim() || !uf) && (
+        <Alert tone="info">
+          Para aparecer no diretório, preencha especialidade, área, cidade e UF.
+        </Alert>
+      )}
+
       {error && <Alert tone="error">{error}</Alert>}
       {saved && <Alert tone="success">Perfil atualizado com sucesso.</Alert>}
 
@@ -269,7 +364,7 @@ function WorkerProfilePage(): JSX.Element {
       <PageHeader
         eyebrow="Área do trabalhador"
         title="Meu perfil"
-        description="Conte para as empresas no que você trabalha e quais ferramentas domina."
+        description="Conte para o setor no que você trabalha, onde atua e quais ferramentas domina."
       />
 
       {error && <Alert tone="error">{error}</Alert>}

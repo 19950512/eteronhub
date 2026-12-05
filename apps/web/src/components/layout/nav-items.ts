@@ -2,8 +2,10 @@ import {
   BriefcaseBusiness,
   Building2,
   ClipboardCheck,
+  FolderOpen,
   History,
   House,
+  ImageUp,
   LayoutDashboard,
   type LucideIcon,
   Plus,
@@ -26,14 +28,10 @@ type Audience = Role | "GUEST";
 export const NAV_ITEMS: Record<Audience, NavItem[]> = {
   GUEST: [
     { href: "/", label: "Início", icon: House },
+    { href: "/profissionais", label: "Profissionais", icon: Users },
+    { href: "/empresas", label: "Empresas", icon: Building2 },
+    { href: "/projetos", label: "Projetos", icon: FolderOpen },
     { href: "/vagas", label: "Vagas", icon: Search },
-    {
-      href: "/cadastro/empresa",
-      label: "Para empresas",
-      shortLabel: "Empresas",
-      icon: Building2,
-    },
-    { href: "/login", label: "Entrar", icon: UserRound },
   ],
   WORKER: [
     { href: "/vagas", label: "Vagas", icon: Search },
@@ -44,6 +42,12 @@ export const NAV_ITEMS: Record<Audience, NavItem[]> = {
       label: "Desbloqueios",
       shortLabel: "Histórico",
       icon: History,
+    },
+    {
+      href: "/painel/projetos",
+      label: "Meus projetos",
+      shortLabel: "Projetos",
+      icon: ImageUp,
     },
     {
       href: "/painel/perfil",
@@ -60,7 +64,12 @@ export const NAV_ITEMS: Record<Audience, NavItem[]> = {
       icon: BriefcaseBusiness,
     },
     { href: "/empresa/vagas/nova", label: "Nova vaga", icon: Plus },
-    { href: "/vagas", label: "Vagas publicadas", shortLabel: "Publicadas", icon: Search },
+    {
+      href: "/empresa/projetos",
+      label: "Projetos",
+      shortLabel: "Projetos",
+      icon: ImageUp,
+    },
     {
       href: "/empresa/perfil",
       label: "Perfil da empresa",
@@ -70,6 +79,7 @@ export const NAV_ITEMS: Record<Audience, NavItem[]> = {
   ],
   ADMIN: [
     { href: "/admin", label: "Moderação", icon: ClipboardCheck },
+    { href: "/admin/projetos", label: "Projetos", icon: FolderOpen },
     { href: "/admin/contas", label: "Contas", icon: Users },
     { href: "/vagas", label: "Vagas", icon: Search },
   ],

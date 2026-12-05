@@ -16,7 +16,10 @@ export interface ApiFetchOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
 }
 
-export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<T> {
   const { token, body, headers, ...rest } = options;
 
   const response = await fetch(`${API_URL}${path}`, {
@@ -29,17 +32,53 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+  return parseResponse<T>(response);
+}
+
+// why: envio de arquivo vai como multipart — o navegador monta o Content-Type
+// com o boundary; definir "application/json" aqui quebraria o upload.
+export async function apiUpload<T>(
+  path: string,
+  form: FormData,
+  token: string,
+): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  return parseResponse<T>(response);
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
   const contentType = response.headers.get("content-type");
   const isJson = contentType?.includes("application/json");
   const payload = isJson ? await response.json() : undefined;
 
   if (!response.ok) {
     const message =
-      (payload && typeof payload === "object" && "message" in payload && String(payload.message)) ||
+      (payload &&
+        typeof payload === "object" &&
+        "message" in payload &&
+        String(payload.message)) ||
       response.statusText;
-    const errorCode = payload && typeof payload === "object" && "error" in payload ? String(payload.error) : undefined;
-    throw new ApiRequestError(message, response.status, errorCode);
+    const errorCode =
+      payload && typeof payload === "object" && "error" in payload
+        ? String(payload.error)
+        : undefined;
+    throw new ApiRequestError(
+      friendlyMessage(response.status, message),
+      response.status,
+      errorCode,
+    );
   }
 
   return payload as T;
+}
+
+function friendlyMessage(status: number, message: string): string {
+  if (status === 413) return "Arquivo grande demais. Envie fotos de até 10 MB.";
+  if (status === 429)
+    return "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.";
+  return message;
 }

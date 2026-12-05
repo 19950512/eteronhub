@@ -100,6 +100,10 @@ function companyFixture(): Company {
     state: BrazilianState.create("SP"),
     whatsapp: PhoneNumber.create("11987654321"),
     website: Website.create("empresa-teste.com.br"),
+    description: null,
+    services: [],
+    area: null,
+    publicProfile: false,
     createdAt: new Date(),
   });
 }

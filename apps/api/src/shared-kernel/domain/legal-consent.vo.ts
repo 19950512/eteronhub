@@ -4,8 +4,8 @@ import { ValidationError } from "./domain-error";
 // (apps/web/src/lib/legal.ts). Ao mudar o texto dos Termos ou da Política,
 // suba a versão nos dois lugares — o registro de consentimento guarda a versão
 // que o usuário aceitou.
-export const TERMS_OF_USE_VERSION = "2026-11-25";
-export const PRIVACY_POLICY_VERSION = "2026-11-25";
+export const TERMS_OF_USE_VERSION = "2026-12-02";
+export const PRIVACY_POLICY_VERSION = "2026-12-02";
 
 export class LegalConsentRequiredError extends ValidationError {}
 

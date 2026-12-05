@@ -12,8 +12,7 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
   SITE_URL,
-  THEME_COLOR_DARK,
-  THEME_COLOR_LIGHT,
+  THEME_COLOR,
 } from "../lib/site";
 import "./globals.css";
 
@@ -51,11 +50,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR_LIGHT },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR_DARK },
-  ],
+  colorScheme: "dark",
+  themeColor: THEME_COLOR,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

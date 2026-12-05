@@ -11,6 +11,10 @@ import { JobPostingRepository } from "../../../job-posting/application/ports/job
 import { ContactInfo } from "../../../job-posting/domain/contact-info.vo";
 import { JobPosting } from "../../../job-posting/domain/job-posting.entity";
 import { SalaryRange } from "../../../job-posting/domain/salary-range.vo";
+import { DeleteOwnerProjectsUseCase } from "../../../project/application/use-cases/manage-own-projects.use-case";
+import { Project } from "../../../project/domain/project.entity";
+import { InMemoryProjectRepository } from "../../../project/testing/in-memory-project.repository";
+import { InMemoryObjectStorage } from "../../../../shared-kernel/testing/in-memory-object-storage";
 import { DeletionPasswordMismatchError } from "../errors";
 import { DeleteCompanyAccountUseCase } from "./delete-company-account.use-case";
 
@@ -124,12 +128,59 @@ describe("DeleteCompanyAccountUseCase", () => {
       jobs.jobPostings.set(job.id, job);
     }
 
+    const projects = new InMemoryProjectRepository();
+    const storage = new InMemoryObjectStorage();
+    const project = Project.create(
+      { role: "COMPANY", id: company.id },
+      {
+        title: "Galpão logístico",
+        description: "Estrutura metálica de 40 m de vão livre para centro logístico.",
+        area: "FABRICACAO",
+        city: null,
+        state: null,
+        year: 2025,
+      },
+      now,
+    );
+    project.addPhoto(
+      {
+        id: "f1",
+        largeKey: "projects/p/f1-lg.webp",
+        smallKey: "projects/p/f1-sm.webp",
+        width: 1600,
+        height: 1200,
+      },
+      now,
+    );
+    await projects.save(project);
+    await storage.put({
+      key: "projects/p/f1-lg.webp",
+      body: Buffer.from("x"),
+      contentType: "image/webp",
+    });
+    await storage.put({
+      key: "projects/p/f1-sm.webp",
+      body: Buffer.from("x"),
+      contentType: "image/webp",
+    });
+
     const useCase = new DeleteCompanyAccountUseCase(
       companies,
       jobs,
       new FakePasswordHasher(),
+      new DeleteOwnerProjectsUseCase(projects, storage),
     );
-    return { companies, jobs, company, published, draft, otherCompanyJob, useCase };
+    return {
+      companies,
+      jobs,
+      company,
+      published,
+      draft,
+      otherCompanyJob,
+      useCase,
+      projects,
+      storage,
+    };
   }
 
   it("encerra as vagas da empresa e anonimiza a conta, mantendo CNPJ e razão social", async () => {
@@ -152,8 +203,17 @@ describe("DeleteCompanyAccountUseCase", () => {
     expect(() => deleted?.suspend()).toThrow(CompanyAccountDeletedError);
   });
 
+  it("apaga os projetos da empresa e as fotos no armazenamento", async () => {
+    const { company, useCase, projects, storage } = await setup();
+
+    await useCase.execute(company.id, "senha-segura", now);
+
+    expect(projects.projects.size).toBe(0);
+    expect(storage.objects.size).toBe(0);
+  });
+
   it("não mexe em nada com a senha errada", async () => {
-    const { companies, jobs, company, published, useCase } = await setup();
+    const { companies, jobs, company, published, useCase, projects } = await setup();
 
     await expect(useCase.execute(company.id, "errada", now)).rejects.toThrow(
       DeletionPasswordMismatchError,
@@ -161,5 +221,6 @@ describe("DeleteCompanyAccountUseCase", () => {
     expect(published.status).toBe("PUBLISHED");
     expect(jobs.saves).toBe(0);
     expect((await companies.findById(company.id))?.status).toBe("ACTIVE");
+    expect(projects.projects.size).toBe(1);
   });
 });

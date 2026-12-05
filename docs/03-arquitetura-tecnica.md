@@ -188,6 +188,19 @@ dependência do NestJS para dentro do Domain — a interface do repositório con
 - `POST /job-postings/:id/unlock` → retorna dados de contato da empresa
 - `GET /job-unlocks/me`
 
+### Diretório, vitrine e projetos
+
+- `GET /directory/professionals` e `/directory/professionals/:id` (filtros: `area`, `state`, `q`, `page`; só perfis públicos)
+- `GET /directory/companies` e `/directory/companies/:id` (idem; nunca expõe CNPJ nem contato)
+- `GET /projects` e `/projects/:id` (vitrine; filtros: `area`, `state`, `q`, `ownerRole`+`ownerId`, `page`, `pageSize`)
+- `GET|POST /me/projects`, `PUT|DELETE /me/projects/:id` (profissional ou empresa, dono do projeto)
+- `POST /me/projects/:id/photos` (multipart, campo `photo`, até 10 MB; até 8 fotos) e `DELETE /me/projects/:id/photos/:photoId`
+- `GET /admin/projects` e `POST /admin/projects/:id/removal` `{ reason }`
+
+Fotos passam pela porta `ImageProcessor` (sharp: WebP 1600 px + miniatura 640 px, sem
+metadados) e são gravadas pela porta `ObjectStorage` do shared-kernel (R2/S3 em
+produção; disco local só em desenvolvimento — ver `apps/api/.env.example`).
+
 ### Webhook (público, sem JWT)
 
 - `POST /webhooks/banco-inter/pix`

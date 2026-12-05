@@ -33,6 +33,20 @@ const DATA_MAP: {
     keep: "Até você apagar ou excluir a conta",
   },
   {
+    data: "Especialidade ou cargo, área de atuação e cidade/UF",
+    who: "Trabalhador (opcional)",
+    why: "Montar o perfil profissional e permitir a busca por área e região",
+    basis: "Execução de contrato (art. 7º, V)",
+    keep: "Até você apagar ou excluir a conta",
+  },
+  {
+    data: "Perfil público: nome, especialidade, área, cidade/UF, “sobre mim”, segmentos e softwares",
+    who: "Trabalhador que ligar a opção “perfil público”",
+    why: "Mostrar o profissional no diretório aberto a qualquer visitante e a buscadores",
+    basis: "Consentimento (art. 7º, I), revogável a qualquer momento desligando a opção",
+    keep: "Visível só enquanto a opção estiver ligada",
+  },
+  {
     data: "CNPJ, razão social, e-mail e senha (hash)",
     who: "Empresa",
     why: "Criar e proteger a conta; identificar quem publica cada vaga",
@@ -45,6 +59,20 @@ const DATA_MAP: {
     why: "Completar o perfil da empresa",
     basis: "Execução de contrato (art. 7º, V)",
     keep: "Até a empresa apagar ou excluir a conta",
+  },
+  {
+    data: "Apresentação, produtos e serviços e área de atuação",
+    who: "Empresa (opcional)",
+    why: "Apresentar a empresa no diretório, se ela ligar o perfil público",
+    basis: "Execução de contrato e consentimento (art. 7º, V e I)",
+    keep: "Até a empresa apagar ou excluir a conta",
+  },
+  {
+    data: "Projetos: título, descrição, área, local, ano e fotos",
+    who: "Trabalhador e empresa (opcional)",
+    why: "Mostrar trabalhos realizados na vitrine de projetos",
+    basis: "Consentimento (art. 7º, I): só aparecem com o perfil público ligado",
+    keep: "Até você apagar o projeto ou excluir a conta",
   },
   {
     data: "Texto da vaga e contato informado nela (e-mail, telefone, link)",
@@ -90,6 +118,10 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
             vaga.
           </li>
           <li>
+            Seu perfil só aparece no diretório público se você ligar essa opção, e CPF,
+            e-mail e telefone nunca aparecem nele.
+          </li>
+          <li>
             No seu perfil, em <strong>Privacidade e dados</strong>, você baixa uma cópia
             de tudo e exclui a conta quando quiser.
           </li>
@@ -99,10 +131,10 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       <section>
         <h2>1. Quem cuida dos seus dados</h2>
         <p>
-          O Eteron Hub (eteronhub.com.br) é um marketplace que liga empresas de metalurgia
-          e estruturas metálicas a trabalhadores do setor. Para a Lei Geral de Proteção de
-          Dados (Lei nº 13.709/2018, “LGPD”), somos o <em>controlador</em> dos dados
-          tratados na plataforma.
+          O Eteron Hub (eteronhub.com.br) é um ponto de encontro de profissionais e
+          empresas da construção metálica: diretório, vitrine de projetos e vagas. Para a
+          Lei Geral de Proteção de Dados (Lei nº 13.709/2018, “LGPD”), somos o{" "}
+          <em>controlador</em> dos dados tratados na plataforma.
         </p>
         <p>
           O encarregado pelo tratamento de dados (DPO) atende pelo e-mail {mail}. É por
@@ -165,10 +197,26 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
           não recebe dados do trabalhador pela plataforma: é o trabalhador quem decide
           entrar em contato.
         </p>
+        <p>
+          Se a empresa ligar o perfil público, o diretório mostra nome, setor, área,
+          cidade/UF, apresentação, serviços e projetos dela, mas nunca CNPJ, e-mail,
+          WhatsApp ou site. O perfil público não é ligado às vagas: nada nele indica quais
+          vagas são daquela empresa.
+        </p>
       </section>
 
       <section>
-        <h2>5. Com quem compartilhamos</h2>
+        <h2>5. Fotos de projetos</h2>
+        <p>
+          Antes de publicar, reprocessamos cada foto: reduzimos o tamanho e apagamos todos
+          os metadados do arquivo, inclusive a localização (GPS), o modelo do celular e a
+          data. Só a imagem vai ao ar. Evite fotos com pessoas identificáveis ou
+          documentos de terceiros.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Com quem compartilhamos</h2>
         <ul>
           <li>
             <strong>Banco Inter</strong>, que gera as cobranças Pix na compra de créditos.
@@ -183,6 +231,10 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
             nossas instruções.
           </li>
           <li>
+            <strong>Cloudflare R2</strong>, onde ficam guardadas e de onde são entregues
+            as fotos dos projetos.
+          </li>
+          <li>
             <strong>Autoridades públicas</strong>, quando a lei ou uma ordem judicial
             obrigar.
           </li>
@@ -195,7 +247,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>6. Armazenamento no navegador e cookies</h2>
+        <h2>7. Armazenamento no navegador e cookies</h2>
         <p>
           Para manter você conectado, guardamos o token da sessão no armazenamento local
           do navegador; ele é apagado quando você sai da conta. O aplicativo também guarda
@@ -206,7 +258,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>7. Segurança</h2>
+        <h2>8. Segurança</h2>
         <ul>
           <li>Conexão sempre criptografada (HTTPS).</li>
           <li>
@@ -224,7 +276,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>8. Seus direitos</h2>
+        <h2>9. Seus direitos</h2>
         <p>Pelo art. 18 da LGPD, você pode:</p>
         <ul>
           <li>confirmar se tratamos seus dados e acessar uma cópia deles;</li>
@@ -248,11 +300,12 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>9. O que acontece quando você exclui a conta</h2>
+        <h2>10. O que acontece quando você exclui a conta</h2>
         <p>
           A exclusão é imediata e definitiva. Apagamos nome, e-mail, telefone, perfil
-          profissional e, no caso de empresas, nome fantasia, contatos e localização. O
-          acesso é encerrado e as vagas abertas da empresa saem do ar.
+          profissional, perfil público, projetos e as fotos deles e, no caso de empresas,
+          nome fantasia, apresentação, contatos e localização. O acesso é encerrado e as
+          vagas abertas da empresa saem do ar.
         </p>
         <p>
           Ficam guardados, sem uso para outros fins, apenas os dados que a lei manda
@@ -263,7 +316,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>10. Menores de idade</h2>
+        <h2>11. Menores de idade</h2>
         <p>
           O Eteron Hub é só para maiores de 18 anos, e o cadastro pede essa declaração. Se
           descobrirmos uma conta de menor, ela será excluída.
@@ -271,7 +324,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>11. Mudanças nesta política</h2>
+        <h2>12. Mudanças nesta política</h2>
         <p>
           Quando o texto mudar, a versão e a data no topo da página mudam junto. Se a
           mudança for relevante, avisaremos pelo e-mail cadastrado e, quando a lei exigir,

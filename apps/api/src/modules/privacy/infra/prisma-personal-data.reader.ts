@@ -32,6 +32,11 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         bio: true,
         segments: true,
         softwares: true,
+        headline: true,
+        area: true,
+        city: true,
+        state: true,
+        publicProfile: true,
         status: true,
         createdAt: true,
         deletedAt: true,
@@ -39,7 +44,7 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
     });
     if (!worker) return null;
 
-    const [consents, wallet, payments, unlocks] = await Promise.all([
+    const [consents, wallet, payments, unlocks, projects] = await Promise.all([
       this.consents("WORKER", workerId),
       this.prisma.creditWallet.findUnique({
         where: { workerId },
@@ -64,6 +69,7 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         orderBy: { unlockedAt: "asc" },
         select: { jobPostingId: true, creditsSpent: true, unlockedAt: true },
       }),
+      this.projects("WORKER", workerId),
     ]);
 
     const [transactions, unlockedJobs] = await Promise.all([
@@ -93,6 +99,7 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         ...unlock,
         vaga: jobsById.get(unlock.jobPostingId) ?? null,
       })),
+      projetos: projects,
     };
   }
 
@@ -110,6 +117,10 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         state: true,
         whatsapp: true,
         website: true,
+        description: true,
+        services: true,
+        area: true,
+        publicProfile: true,
         status: true,
         createdAt: true,
         deletedAt: true,
@@ -117,7 +128,7 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
     });
     if (!company) return null;
 
-    const [consents, jobPostings] = await Promise.all([
+    const [consents, jobPostings, projects] = await Promise.all([
       this.consents("COMPANY", companyId),
       this.prisma.jobPosting.findMany({
         where: { companyId },
@@ -141,6 +152,7 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
           createdAt: true,
         },
       }),
+      this.projects("COMPANY", companyId),
     ]);
 
     // why: adminId fica de fora — identifica outra pessoa (o moderador).
@@ -155,7 +167,31 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
       consentimentos: consents,
       vagas: jobPostings,
       decisoesDeModeracao: decisions,
+      projetos: projects,
     };
+  }
+
+  // why: as fotos vão como chaves do armazenamento — o arquivo JSON descreve o
+  // que guardamos; as imagens em si o titular já tem e vê no próprio perfil.
+  private projects(role: ConsentSubjectRole, ownerId: string): Promise<unknown[]> {
+    return this.prisma.project.findMany({
+      where: { ownerRole: role, ownerId },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        area: true,
+        city: true,
+        state: true,
+        year: true,
+        photos: true,
+        status: true,
+        removalReason: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
   }
 
   private consents(role: ConsentSubjectRole, subjectId: string): Promise<unknown[]> {

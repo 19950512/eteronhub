@@ -19,6 +19,7 @@ const STATUS_LABELS: Record<string, string> = {
   REJECTED: "Rejeitada",
   CLOSED: "Encerrada",
   EXPIRED: "Expirada",
+  REMOVED: "Retirado",
 };
 
 export function statusLabel(status: string): string {
@@ -32,6 +33,7 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
   REJECTED: "badge-danger",
   CLOSED: "badge-neutral",
   EXPIRED: "badge-danger",
+  REMOVED: "badge-danger",
 };
 
 export function statusBadgeClass(status: string): string {

@@ -103,7 +103,7 @@ textarea {
 }
 
 ::selection {
-  background: var(--spark-500);
+  background: var(--brass-500);
   color: var(--steel-950);
 }
 

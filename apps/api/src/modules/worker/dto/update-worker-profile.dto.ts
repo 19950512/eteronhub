@@ -2,6 +2,7 @@ import { Type } from "class-transformer";
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsOptional,
   IsString,
   MaxLength,
@@ -42,4 +43,27 @@ export class UpdateWorkerProfileDto {
   @ValidateNested({ each: true })
   @Type(() => WorkerSoftwareDto)
   softwares?: WorkerSoftwareDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  headline?: string | null;
+
+  @IsOptional()
+  @IsString()
+  area?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  city?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2)
+  state?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  publicProfile?: boolean;
 }

@@ -1,6 +1,7 @@
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
 import { InvalidPhoneNumberError } from "../../../../shared-kernel/domain/phone-number.vo";
+import { InvalidValueChainAreaError } from "../../../../shared-kernel/domain/value-chain-area";
 import { InvalidWorkerProfileError, Worker } from "../../domain/worker.entity";
 import { InvalidWorkerSegmentError } from "../../domain/worker-segment";
 import { WorkerNotFoundError } from "../errors";
@@ -161,5 +162,64 @@ describe("UpdateWorkerProfileUseCase", () => {
         {},
       ),
     ).rejects.toThrow(WorkerNotFoundError);
+  });
+
+  it("liga o perfil público quando especialidade, área, cidade e UF estão preenchidas", async () => {
+    const worker = newWorker();
+    const view = await new UpdateWorkerProfileUseCase(
+      new SingleWorkerRepository(worker),
+    ).execute(worker.id, {
+      headline: "  Engenheira   calculista ",
+      area: "ENGENHARIA",
+      city: "Curitiba",
+      state: "pr",
+      publicProfile: true,
+    });
+
+    expect(view).toMatchObject({
+      headline: "Engenheira calculista",
+      area: "ENGENHARIA",
+      city: "Curitiba",
+      state: "PR",
+      publicProfile: true,
+    });
+  });
+
+  it("não liga o perfil público sem cidade", async () => {
+    const worker = newWorker();
+    const repository = new SingleWorkerRepository(worker);
+    await expect(
+      new UpdateWorkerProfileUseCase(repository).execute(worker.id, {
+        headline: "Montador",
+        area: "MONTAGEM",
+        publicProfile: true,
+      }),
+    ).rejects.toThrow(InvalidWorkerProfileError);
+    expect(repository.saved).toBe(0);
+  });
+
+  it("perfil começa privado e volta a privado quando a opção não é enviada", async () => {
+    const worker = newWorker();
+    expect(worker.publicProfile).toBe(false);
+    const useCase = new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker));
+    await useCase.execute(worker.id, {
+      headline: "Montador",
+      area: "MONTAGEM",
+      city: "Betim",
+      state: "MG",
+      publicProfile: true,
+    });
+
+    expect((await useCase.execute(worker.id, {})).publicProfile).toBe(false);
+  });
+
+  it("rejeita área desconhecida", async () => {
+    const worker = newWorker();
+    await expect(
+      new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker)).execute(
+        worker.id,
+        { area: "PADARIA" },
+      ),
+    ).rejects.toThrow(InvalidValueChainAreaError);
   });
 });

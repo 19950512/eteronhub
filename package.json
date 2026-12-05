@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.18.0",
   "scripts": {
+    "dev": "pnpm --filter api run prisma:generate && pnpm --parallel --filter api --filter web run dev",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

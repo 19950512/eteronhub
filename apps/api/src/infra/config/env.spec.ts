@@ -1,4 +1,9 @@
-import { InvalidEnvironmentError, loadEnv, requireJwtSecret } from "./env";
+import {
+  InvalidEnvironmentError,
+  loadEnv,
+  loadObjectStorageConfig,
+  requireJwtSecret,
+} from "./env";
 
 const STRONG_SECRET = "a".repeat(48);
 const PRODUCTION_BASE = {
@@ -87,5 +92,46 @@ describe("loadEnv", () => {
     expect(
       problemsOf(() => loadEnv({ ...PRODUCTION_BASE, TRUST_PROXY_HOPS: "-1" })),
     ).toContain("TRUST_PROXY_HOPS inválido: -1");
+  });
+});
+
+describe("loadObjectStorageConfig", () => {
+  const R2 = {
+    STORAGE_S3_ENDPOINT: "https://conta.r2.cloudflarestorage.com",
+    STORAGE_S3_BUCKET: "eteronhub-fotos",
+    STORAGE_S3_ACCESS_KEY_ID: "id",
+    STORAGE_S3_SECRET_ACCESS_KEY: "segredo",
+    STORAGE_PUBLIC_BASE_URL: "https://fotos.eteronhub.com.br/",
+  };
+
+  it("usa o R2/S3 quando tudo está configurado", () => {
+    expect(loadObjectStorageConfig({ ...PRODUCTION_BASE, ...R2 })).toMatchObject({
+      kind: "s3",
+      region: "auto",
+      bucket: "eteronhub-fotos",
+      publicBaseUrl: "https://fotos.eteronhub.com.br",
+    });
+  });
+
+  it("recusa configuração pela metade e diz o que falta", () => {
+    expect(
+      problemsOf(() =>
+        loadEnv({ ...PRODUCTION_BASE, STORAGE_S3_BUCKET: "eteronhub-fotos" }),
+      ),
+    ).toContain(
+      "Armazenamento de fotos configurado pela metade; faltam: STORAGE_S3_ACCESS_KEY_ID, STORAGE_S3_SECRET_ACCESS_KEY, STORAGE_PUBLIC_BASE_URL",
+    );
+  });
+
+  it("em produção sem chaves, desativa o envio de fotos em vez de usar o disco", () => {
+    expect(loadObjectStorageConfig(PRODUCTION_BASE)).toEqual({ kind: "unavailable" });
+  });
+
+  it("em desenvolvimento sem chaves, usa a pasta local", () => {
+    expect(loadObjectStorageConfig({ PORT: "3000" })).toEqual({
+      kind: "local",
+      root: "uploads",
+      publicBaseUrl: "http://localhost:3000",
+    });
   });
 });

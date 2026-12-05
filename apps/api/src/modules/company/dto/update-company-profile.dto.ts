@@ -1,4 +1,11 @@
-import { IsOptional, IsString, MaxLength } from "class-validator";
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from "class-validator";
 
 export class UpdateCompanyProfileDto {
   @IsOptional()
@@ -29,4 +36,24 @@ export class UpdateCompanyProfileDto {
   @IsString()
   @MaxLength(200)
   website?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  services?: string[];
+
+  @IsOptional()
+  @IsString()
+  area?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  publicProfile?: boolean;
 }

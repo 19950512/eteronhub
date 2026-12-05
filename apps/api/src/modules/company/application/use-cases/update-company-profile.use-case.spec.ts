@@ -149,4 +149,46 @@ describe("UpdateCompanyProfileUseCase", () => {
       ),
     ).rejects.toThrow(CompanyNotFoundError);
   });
+
+  it("guarda apresentação, serviços sem repetição e liga o perfil público", async () => {
+    const company = newCompany();
+    const view = await new UpdateCompanyProfileUseCase(
+      new SingleCompanyRepository(company),
+    ).execute(company.id, {
+      city: "Joinville",
+      state: "SC",
+      area: "FABRICACAO",
+      description: "  Fabricamos estruturas metálicas para galpões e mezaninos.  ",
+      services: [" Galpões ", "galpões", "Mezaninos", "  "],
+      publicProfile: true,
+    });
+
+    expect(view).toMatchObject({
+      description: "Fabricamos estruturas metálicas para galpões e mezaninos.",
+      services: ["Galpões", "Mezaninos"],
+      area: "FABRICACAO",
+      publicProfile: true,
+    });
+  });
+
+  it("não liga o perfil público sem apresentação", async () => {
+    const company = newCompany();
+    await expect(
+      new UpdateCompanyProfileUseCase(new SingleCompanyRepository(company)).execute(
+        company.id,
+        { city: "Joinville", state: "SC", area: "FABRICACAO", publicProfile: true },
+      ),
+    ).rejects.toThrow(InvalidCompanyProfileError);
+  });
+
+  it("rejeita mais de 20 produtos ou serviços", async () => {
+    const company = newCompany();
+    const services = Array.from({ length: 21 }, (_, i) => `Serviço ${i}`);
+    await expect(
+      new UpdateCompanyProfileUseCase(new SingleCompanyRepository(company)).execute(
+        company.id,
+        { services },
+      ),
+    ).rejects.toThrow(InvalidCompanyProfileError);
+  });
 });

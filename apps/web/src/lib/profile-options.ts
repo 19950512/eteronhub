@@ -65,3 +65,52 @@ export const BRAZILIAN_STATES = [
   "SP",
   "TO",
 ];
+
+// invariant: espelha VALUE_CHAIN_AREAS (apps/api/src/shared-kernel/domain/value-chain-area.ts)
+// e o enum ValueChainArea do Prisma — a API rejeita qualquer código fora dessa lista.
+export const VALUE_CHAIN_AREAS = [
+  {
+    code: "ENGENHARIA",
+    label: "Engenharia e cálculo estrutural",
+    short: "Engenharia",
+    detail: "Engenheiros, calculistas e consultores.",
+  },
+  {
+    code: "PROJETOS",
+    label: "Projetos e detalhamento",
+    short: "Projetos",
+    detail: "Projetistas, detalhistas, desenhistas e modeladores BIM.",
+  },
+  {
+    code: "FABRICACAO",
+    label: "Fabricação",
+    short: "Fabricação",
+    detail: "Fabricantes, caldeireiros, soldadores e serralheiros.",
+  },
+  {
+    code: "MONTAGEM",
+    label: "Montagem e execução",
+    short: "Montagem",
+    detail: "Montadores, encarregados e equipes de obra.",
+  },
+  {
+    code: "FORNECEDORES",
+    label: "Fornecedores",
+    short: "Fornecedores",
+    detail: "Distribuidores de aço, materiais, máquinas e equipamentos.",
+  },
+  {
+    code: "TECNOLOGIA",
+    label: "Tecnologia e serviços",
+    short: "Tecnologia",
+    detail: "Softwares, consultorias, treinamentos e serviços especializados.",
+  },
+] as const;
+
+export type ValueChainArea = (typeof VALUE_CHAIN_AREAS)[number]["code"];
+
+export const VALUE_CHAIN_AREA_LABELS: Record<string, string> = Object.fromEntries(
+  VALUE_CHAIN_AREAS.map((area) => [area.code, area.label]),
+);
+
+export const PROJECT_MAX_PHOTOS = 8;

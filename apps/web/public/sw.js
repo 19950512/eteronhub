@@ -1,7 +1,7 @@
 // invariant: este SW nunca cacheia respostas da API (outra origem) nem HTML de
 // páginas — só assets estáticos versionados e a página /offline. Páginas
 // autenticadas e dados de contato desbloqueados jamais podem ir para o cache.
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `eteronhub-static-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icon.svg"];

@@ -63,7 +63,7 @@ export function Header(): JSX.Element {
               <Link href="/login" className="btn btn-ghost btn-sm header-cta-desktop">
                 Entrar
               </Link>
-              <Link href="/cadastro/trabalhador" className="btn btn-primary btn-sm">
+              <Link href="/cadastro" className="btn btn-primary btn-sm">
                 Criar perfil
               </Link>
             </>

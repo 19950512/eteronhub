@@ -6,6 +6,9 @@ allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
   prisma: true
+  # why: o sharp 0.33 traz binários pré-compilados (@img/sharp-*), inclusive
+  # para Alpine; o script de instalação só serviria para compilar do fonte.
+  sharp: false
 # why: correções de segurança (pnpm audit) em dependências transitivas, sem
 # trocar de major. Remover cada linha quando a dependência direta que a puxa
 # (Nest 10 / Next 15) já trouxer a versão corrigida.

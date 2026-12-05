@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { marketImages, type MarketImage } from "../../assets/images";
+import { creditedImages, type MarketImage } from "../../assets/images";
 import { PageHeader } from "../../components/ui/page-header";
 
-const IMAGES: MarketImage[] = Object.values(marketImages);
+const IMAGES: MarketImage[] = creditedImages;
 
 export const metadata: Metadata = {
   title: "Créditos das imagens",

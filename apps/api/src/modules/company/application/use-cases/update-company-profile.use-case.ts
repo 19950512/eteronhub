@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { BrazilianState } from "../../../../shared-kernel/domain/brazilian-state.vo";
 import { PhoneNumber } from "../../../../shared-kernel/domain/phone-number.vo";
+import { parseValueChainArea } from "../../../../shared-kernel/domain/value-chain-area";
 import { COMPANY_REPOSITORY } from "../../company.tokens";
 import { CompanyProfileView } from "../../domain/company.entity";
 import { parseCompanySector } from "../../domain/company-sector";
@@ -16,6 +17,10 @@ export interface UpdateCompanyProfileInput {
   state?: string | null;
   whatsapp?: string | null;
   website?: string | null;
+  description?: string | null;
+  services?: string[];
+  area?: string | null;
+  publicProfile?: boolean;
 }
 
 function present(value: string | null | undefined): value is string {
@@ -44,6 +49,10 @@ export class UpdateCompanyProfileUseCase {
       state: present(input.state) ? BrazilianState.create(input.state) : null,
       whatsapp: present(input.whatsapp) ? PhoneNumber.create(input.whatsapp) : null,
       website: present(input.website) ? Website.create(input.website) : null,
+      description: input.description ?? null,
+      services: input.services ?? [],
+      area: present(input.area) ? parseValueChainArea(input.area) : null,
+      publicProfile: input.publicProfile ?? false,
     });
 
     await this.companyRepository.save(company);

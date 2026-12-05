@@ -14,6 +14,11 @@ export interface WorkerProfile {
   bio: string | null;
   segments: string[];
   softwares: WorkerSoftware[];
+  headline: string | null;
+  area: string | null;
+  city: string | null;
+  state: string | null;
+  publicProfile: boolean;
   createdAt: string;
 }
 
@@ -22,6 +27,11 @@ export interface WorkerProfileInput {
   bio: string | null;
   segments: string[];
   softwares: WorkerSoftware[];
+  headline: string | null;
+  area: string | null;
+  city: string | null;
+  state: string | null;
+  publicProfile: boolean;
 }
 
 export interface CompanyProfile {
@@ -35,6 +45,10 @@ export interface CompanyProfile {
   state: string | null;
   whatsapp: string | null;
   website: string | null;
+  description: string | null;
+  services: string[];
+  area: string | null;
+  publicProfile: boolean;
   createdAt: string;
 }
 
@@ -45,6 +59,10 @@ export interface CompanyProfileInput {
   state: string | null;
   whatsapp: string | null;
   website: string | null;
+  description: string | null;
+  services: string[];
+  area: string | null;
+  publicProfile: boolean;
 }
 
 export function getWorkerProfile(token: string): Promise<WorkerProfile> {

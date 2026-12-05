@@ -14,8 +14,13 @@
   flex: none;
 }
 
+.logo-word {
+  font-stretch: 100%;
+  letter-spacing: -0.045em;
+}
+
 .logo-accent {
-  color: var(--color-accent);
+  color: var(--brass-400);
 }
 
 .btn {
@@ -108,7 +113,7 @@
   --btn-bg: transparent;
   --btn-bg-hover: var(--steel-50);
   --btn-fg: var(--steel-50);
-  --btn-border: rgb(244 241 234 / 0.5);
+  --btn-border: rgb(243 246 247 / 0.5);
   --btn-border-hover: var(--steel-50);
 }
 

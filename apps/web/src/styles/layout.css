@@ -83,8 +83,17 @@
   top: 0;
   z-index: var(--z-header);
   padding-top: env(safe-area-inset-top);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-surface-inverse);
+  border-bottom: 1px solid rgb(243 246 247 / 0.08);
+}
+
+/* why: as variáveis claras valem só dentro de .header-inner — o menu lateral
+   (<dialog> irmão dele dentro do header) continua com as cores da página. */
+.header-inner {
+  --color-text: var(--steel-50);
+  --color-text-muted: var(--steel-300);
+  --color-surface-2: rgb(243 246 247 / 0.08);
+  color: var(--color-text);
 }
 
 .header-inner {
@@ -349,7 +358,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-block: var(--space-6);
-  border-top: 1px solid rgb(244 241 234 / 0.14);
+  border-top: 1px solid rgb(243 246 247 / 0.14);
   color: var(--steel-400);
   font-size: var(--text-xs);
 }

@@ -5,6 +5,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
 import { PrivacyPanel } from "../../../components/legal/privacy-panel";
+import {
+  AreaSelect,
+  PublicProfileToggle,
+} from "../../../components/profile/public-profile-fields";
 import { PageHeader } from "../../../components/ui/page-header";
 import { Spinner } from "../../../components/ui/spinner";
 import { ApiRequestError } from "../../../lib/api/client";
@@ -29,6 +33,19 @@ interface FormState {
   state: string;
   whatsapp: string;
   website: string;
+  description: string;
+  services: string;
+  area: string;
+  publicProfile: boolean;
+}
+
+const DESCRIPTION_MAX_LENGTH = 2000;
+
+function parseServices(text: string): string[] {
+  return text
+    .split(/[\n;]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function toFormState(profile: CompanyProfile): FormState {
@@ -39,6 +56,10 @@ function toFormState(profile: CompanyProfile): FormState {
     state: profile.state ?? "",
     whatsapp: formatPhone(profile.whatsapp),
     website: profile.website ?? "",
+    description: profile.description ?? "",
+    services: profile.services.join("\n"),
+    area: profile.area ?? "",
+    publicProfile: profile.publicProfile,
   };
 }
 
@@ -49,7 +70,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  function update(field: keyof FormState, value: string): void {
+  function update<K extends keyof FormState>(field: K, value: FormState[K]): void {
     setForm((current) => ({ ...current, [field]: value }));
     setSaved(false);
   }
@@ -68,6 +89,10 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
         state: form.state || null,
         whatsapp: form.whatsapp.trim() || null,
         website: form.website.trim() || null,
+        description: form.description.trim() || null,
+        services: parseServices(form.services),
+        area: form.area || null,
+        publicProfile: form.publicProfile,
       });
       setForm(toFormState(updated));
       setSaved(true);
@@ -113,6 +138,40 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
       </fieldset>
 
       <fieldset className="fieldset">
+        <legend className="fieldset-legend">Apresentação ao setor</legend>
+        <AreaSelect value={form.area} onChange={(value) => update("area", value)} />
+        <Field
+          id="description"
+          label="Sobre a empresa"
+          hint={`O que a empresa faz, há quanto tempo, que tipo de obra atende. ${form.description.length}/${DESCRIPTION_MAX_LENGTH}`}
+          optional
+        >
+          <textarea
+            id="description"
+            rows={5}
+            maxLength={DESCRIPTION_MAX_LENGTH}
+            aria-describedby="description-hint"
+            value={form.description}
+            onChange={(e) => update("description", e.target.value)}
+          />
+        </Field>
+        <Field
+          id="services"
+          label="Produtos e serviços"
+          hint="Um por linha, até 20. Ex.: Galpões industriais, Mezaninos, Corte e dobra"
+          optional
+        >
+          <textarea
+            id="services"
+            rows={4}
+            aria-describedby="services-hint"
+            value={form.services}
+            onChange={(e) => update("services", e.target.value)}
+          />
+        </Field>
+      </fieldset>
+
+      <fieldset className="fieldset">
         <legend className="fieldset-legend">Localização</legend>
         <div className="field-row">
           <Field id="city" label="Cidade" optional>
@@ -144,6 +203,10 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
 
       <fieldset className="fieldset">
         <legend className="fieldset-legend">Contato da empresa</legend>
+        <p className="hint">
+          O contato nunca aparece no diretório: quem quiser falar com a empresa
+          desbloqueia uma vaga.
+        </p>
         <Field
           id="whatsapp"
           label="WhatsApp"
@@ -173,6 +236,20 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
           />
         </Field>
       </fieldset>
+
+      <PublicProfileToggle
+        role="COMPANY"
+        checked={form.publicProfile}
+        onChange={(checked) => update("publicProfile", checked)}
+        publicHref={profile.publicProfile ? `/empresas/${profile.id}` : null}
+      />
+      {form.publicProfile &&
+        (!form.area || !form.city.trim() || !form.state || !form.description.trim()) && (
+          <Alert tone="info">
+            Para aparecer no diretório, preencha área, cidade, UF e a apresentação da
+            empresa.
+          </Alert>
+        )}
 
       {error && <Alert tone="error">{error}</Alert>}
       {saved && <Alert tone="success">Perfil atualizado com sucesso.</Alert>}

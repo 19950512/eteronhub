@@ -57,6 +57,64 @@ export function requireJwtSecret(source: EnvSource = process.env): string {
   return source.JWT_SECRET as string;
 }
 
+export type ObjectStorageConfig =
+  | {
+      kind: "s3";
+      endpoint: string | null;
+      region: string;
+      bucket: string;
+      accessKeyId: string;
+      secretAccessKey: string;
+      publicBaseUrl: string;
+    }
+  | { kind: "local"; root: string; publicBaseUrl: string }
+  | { kind: "unavailable" };
+
+const S3_REQUIRED_VARS = [
+  "STORAGE_S3_BUCKET",
+  "STORAGE_S3_ACCESS_KEY_ID",
+  "STORAGE_S3_SECRET_ACCESS_KEY",
+  "STORAGE_PUBLIC_BASE_URL",
+] as const;
+
+function trimTrailingSlash(url: string): string {
+  return url.replace(/\/+$/, "");
+}
+
+// invariant: configuração parcial do R2/S3 derruba a API na subida — melhor do
+// que descobrir no primeiro envio de foto que falta a chave secreta.
+export function loadObjectStorageConfig(
+  source: EnvSource = process.env,
+): ObjectStorageConfig {
+  const missing = S3_REQUIRED_VARS.filter((name) => !source[name]);
+  if (missing.length === 0) {
+    return {
+      kind: "s3",
+      endpoint: source.STORAGE_S3_ENDPOINT || null,
+      region: source.STORAGE_S3_REGION || "auto",
+      bucket: source.STORAGE_S3_BUCKET as string,
+      accessKeyId: source.STORAGE_S3_ACCESS_KEY_ID as string,
+      secretAccessKey: source.STORAGE_S3_SECRET_ACCESS_KEY as string,
+      publicBaseUrl: trimTrailingSlash(source.STORAGE_PUBLIC_BASE_URL as string),
+    };
+  }
+  if (missing.length < S3_REQUIRED_VARS.length) {
+    throw new InvalidEnvironmentError([
+      `Armazenamento de fotos configurado pela metade; faltam: ${missing.join(", ")}`,
+    ]);
+  }
+  if (isProduction(source)) {
+    return { kind: "unavailable" };
+  }
+  return {
+    kind: "local",
+    root: source.LOCAL_UPLOADS_DIR || "uploads",
+    publicBaseUrl: trimTrailingSlash(
+      source.API_PUBLIC_URL || `http://localhost:${source.PORT ?? 3000}`,
+    ),
+  };
+}
+
 export function loadEnv(source: EnvSource = process.env): AppEnv {
   const problems: string[] = [];
 
@@ -92,6 +150,13 @@ export function loadEnv(source: EnvSource = process.env): AppEnv {
   const trustProxyHops = Number(source.TRUST_PROXY_HOPS ?? 0);
   if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) {
     problems.push(`TRUST_PROXY_HOPS inválido: ${source.TRUST_PROXY_HOPS}`);
+  }
+
+  try {
+    loadObjectStorageConfig(source);
+  } catch (error) {
+    if (!(error instanceof InvalidEnvironmentError)) throw error;
+    problems.push(...error.problems);
   }
 
   if (problems.length > 0) {

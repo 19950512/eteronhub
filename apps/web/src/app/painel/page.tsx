@@ -60,7 +60,7 @@ function WorkerDashboard(): JSX.Element {
             >
               Saldo de créditos
             </h2>
-            <Wallet aria-hidden="true" color="var(--spark-400)" />
+            <Wallet aria-hidden="true" color="var(--brass-400)" />
           </div>
           {error ? (
             <Alert tone="error">{error}</Alert>

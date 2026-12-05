@@ -72,7 +72,11 @@ Regras não-negociáveis:
 - `apps/web` consome a api via `src/lib/api`; não hardcode URLs de API fora
   desse client.
 - Novas migrations Prisma exigem `pnpm --filter api run prisma:generate` antes
-  de rodar testes ou build.
+  de rodar testes ou build. Depois de criar a migration, rode
+  `pnpm --filter api run prisma:strip-markers`: ele tira os marcadores
+  `-- CreateEnum`/`-- AlterTable` que o Prisma gera (o hook de comentários do
+  harness bloqueia a sessão por eles). Só mexe em migrations ainda não
+  commitadas — editar uma já aplicada quebra o checksum do Prisma.
 - Textos e nomes de domínio voltados ao usuário ficam em português (pt-BR);
   identificadores de código seguem inglês.
 

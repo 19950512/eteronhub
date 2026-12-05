@@ -11,14 +11,16 @@ renderizados, fica em **`/design-system`** (fora do índice dos buscadores).
 2. **App, não site.** No celular há tab bar fixa no rodapé, alvos de toque de no
    mínimo 44px, áreas seguras (`env(safe-area-inset-*)`) e campos com fonte de 16px
    (evita o zoom automático do iOS).
-3. **Laranja é ação.** O laranja "Fagulha" sinaliza o que é clicável e importante. O
-   resto da interface é neutro (tons de "Aço").
-4. **Claro e escuro automáticos.** Cores sempre por token semântico; o tema escuro
-   segue `prefers-color-scheme`.
+3. **Azul-petróleo e dourado.** A identidade "eteronhub": fundo azul-petróleo
+   escuro (`--steel-950`), o dourado "Brass" (`--brass-400`) marca ação e o "hub".
+   Dourado é fundo (com texto azul, `--color-on-primary`) ou detalhe — como cor de
+   texto use `--color-primary-text` (`--brass-300`), por contraste.
+4. **Escuro sempre.** O site tem um tema só, escuro, e não segue
+   `prefers-color-scheme`. Cores sempre por token semântico (`--color-*`).
 5. **Texto em pt-BR, código em inglês** (regra do `AGENTS.md`).
-6. **Linha, não sombra.** Estética de chão de fábrica: cantos quase retos (2–4px),
-   divisórias de 1–2px em vez de cards com sombra, fundo cor de papel e neutros
-   quentes (grafite). Evite os clichês de template: rótulo laranja em caixa alta
+6. **Linha, não sombra.** Cantos arredondados (`--radius` 8px, `--radius-lg` 12px
+   nas fotos e cards, `--radius-xl` 16px no hero), bordas de 1px em vez de sombra
+   e neutros frios (aço). Fotos de obra reais carregam a home. Evite os clichês de template: rótulo laranja em caixa alta
    acima de cada título, ícone dentro de quadradinho colorido, grade de cards
    idênticos, degradês e blur. Listas (vagas, funções, passos) são linhas com
    régua, não cards.
@@ -27,11 +29,12 @@ renderizados, fica em **`/design-system`** (fora do índice dos buscadores).
 
 | Arquivo                         | Conteúdo                                                                                                                            |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `src/styles/tokens.css`         | Paletas `--spark-*` / `--steel-*`, cores semânticas (`--color-*`), tipografia, espaçamento, raios, sombras, z-index e o tema escuro |
+| `src/styles/tokens.css`         | Paletas `--brass-*` / `--steel-*`, cores semânticas (`--color-*`), tipografia, espaçamento, raios, sombras, z-index e o tema escuro |
 | `src/styles/base.css`           | Reset, tipografia base, foco visível, utilitários de texto                                                                          |
 | `src/styles/layout.css`         | Container, header, drawer, tab bar, footer, grids                                                                                   |
 | `src/styles/components.css`     | Botões, cards, badges, chips, alertas, formulários, skeleton, estado vazio                                                          |
 | `src/styles/sections.css`       | Composições de página: home (`intro`, `block`, `trades`, `how`, `closing`), lista de vagas, auth, vaga, Pix                         |
+| `src/styles/directory.css`      | Diretório, vitrine e painel de projetos: filtros, `profile-card`, `project-card`, galeria, `ecosystem-card` da home                 |
 | `src/styles/utilities.css`      | `stack*` / `cluster*` — **importado por último** para vencer o `display` dos componentes                                            |
 | `src/components/ui/`            | `Alert`, `Field`, `PageHeader`, `EmptyState`, `Spinner`/`PageLoading`, `StatusBadge`                                                |
 | `src/components/brand/logo.tsx` | `Logo` e `LogoMark`                                                                                                                 |
@@ -43,16 +46,18 @@ Regra de ouro: **não use cores hexadecimais nem medidas soltas em componentes.*
 
 ## Tokens principais
 
-- **Ação:** `--color-primary` (Spark 700 `#b5470b` no claro, com texto quase
-  branco; Spark 500 com texto escuro no tema escuro).
+- **Ação:** `--color-primary` (Brass 400 `#e8b577` com texto azul `--steel-900`, nos
+  dois temas).
+- **Marca:** `LogoMark` é uma treliça com nós dourados (sem fonte, para funcionar
+  como favicon); o nome é "eteron" + "hub" dourado, em minúsculas.
 - **Régua:** `--color-rule` (traço forte de 1–2px sob o header, cabeçalhos de página
   e no topo de listas).
 - **Texto:** `--color-text`, `--color-text-muted` (contraste ≥ 4,5:1 sobre
   `--color-surface` e `--color-bg`).
 - **Status:** `--color-success|warning|danger|info` + `-soft` (fundo) e `-border`.
 - **Tipografia:** uma família só, **Archivo** variável (eixo `wdth`), via
-  `next/font`. Títulos usam a mesma fonte estreitada (`font-stretch:
-var(--display-stretch)`, peso 800); texto na largura normal. Tamanhos fluidos com
+  `next/font`. Títulos e texto usam a largura normal (`--display-stretch: 100%`);
+  o eixo continua carregado caso alguma peça precise estreitar. Tamanhos fluidos com
   `clamp()` (`--text-2xl`, `--text-3xl`, `--text-display`).
 
 ## Componentes (classes)

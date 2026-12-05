@@ -33,11 +33,11 @@ const COLOR_GROUPS: { title: string; tokens: { name: string; label: string }[] }
   {
     title: "Marca — Fagulha",
     tokens: [
-      { name: "--spark-50", label: "Spark 50" },
-      { name: "--spark-300", label: "Spark 300" },
-      { name: "--spark-500", label: "Spark 500" },
-      { name: "--spark-700", label: "Spark 700 · ação" },
-      { name: "--spark-800", label: "Spark 800" },
+      { name: "--brass-50", label: "Brass 50" },
+      { name: "--brass-300", label: "Brass 300" },
+      { name: "--brass-400", label: "Brass 400 · ação" },
+      { name: "--brass-500", label: "Brass 500 · detalhe" },
+      { name: "--brass-800", label: "Brass 800 · links" },
     ],
   },
   {

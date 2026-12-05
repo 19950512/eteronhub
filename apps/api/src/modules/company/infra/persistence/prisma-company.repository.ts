@@ -22,6 +22,10 @@ export class PrismaCompanyRepository implements CompanyRepository {
       state: company.state?.value ?? null,
       whatsapp: company.whatsapp?.value ?? null,
       website: company.website?.value ?? null,
+      description: company.description,
+      services: [...company.services],
+      area: company.area,
+      publicProfile: company.publicProfile,
     };
     await this.prisma.company.upsert({
       where: { id: company.id },
@@ -87,6 +91,10 @@ export class PrismaCompanyRepository implements CompanyRepository {
       state: record.state ? BrazilianState.create(record.state) : null,
       whatsapp: record.whatsapp ? PhoneNumber.create(record.whatsapp) : null,
       website: record.website ? Website.create(record.website) : null,
+      description: record.description,
+      services: record.services,
+      area: record.area,
+      publicProfile: record.publicProfile,
       createdAt: record.createdAt,
       deletedAt: record.deletedAt,
     });

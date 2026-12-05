@@ -5,6 +5,11 @@ export const AUTH_THROTTLE = {
   default: { limit: 5, ttl: 60_000 },
 };
 
+// why: cada foto é reprocessada pelo sharp (CPU) e gravada no bucket (custo).
+export const UPLOAD_THROTTLE = {
+  default: { limit: 20, ttl: 60_000 },
+};
+
 export const WEBHOOK_THROTTLE = {
   default: { limit: 30, ttl: 60_000 },
 };

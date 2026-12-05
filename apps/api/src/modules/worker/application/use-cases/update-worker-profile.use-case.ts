@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { BrazilianState } from "../../../../shared-kernel/domain/brazilian-state.vo";
 import { PhoneNumber } from "../../../../shared-kernel/domain/phone-number.vo";
+import { parseValueChainArea } from "../../../../shared-kernel/domain/value-chain-area";
 import { WORKER_REPOSITORY } from "../../worker.tokens";
 import { WorkerProfileView } from "../../domain/worker.entity";
 import { parseWorkerSegment } from "../../domain/worker-segment";
@@ -13,6 +15,15 @@ export interface UpdateWorkerProfileInput {
   bio?: string | null;
   segments?: string[];
   softwares?: { name: string; version?: string | null }[];
+  headline?: string | null;
+  area?: string | null;
+  city?: string | null;
+  state?: string | null;
+  publicProfile?: boolean;
+}
+
+function present(value: string | null | undefined): value is string {
+  return Boolean(value?.trim());
 }
 
 @Injectable()
@@ -37,6 +48,11 @@ export class UpdateWorkerProfileUseCase {
       softwares: (input.softwares ?? []).map((software) =>
         WorkerSoftware.create(software),
       ),
+      headline: input.headline ?? null,
+      area: present(input.area) ? parseValueChainArea(input.area) : null,
+      city: input.city ?? null,
+      state: present(input.state) ? BrazilianState.create(input.state) : null,
+      publicProfile: input.publicProfile ?? false,
     });
 
     await this.workerRepository.save(worker);

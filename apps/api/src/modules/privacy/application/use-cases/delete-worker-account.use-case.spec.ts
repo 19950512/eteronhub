@@ -1,9 +1,14 @@
 import { PasswordHasher } from "../../../../shared-kernel/application/password-hasher.port";
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
+import { BrazilianState } from "../../../../shared-kernel/domain/brazilian-state.vo";
 import { PhoneNumber } from "../../../../shared-kernel/domain/phone-number.vo";
 import { WorkerRepository } from "../../../worker/application/ports/worker-repository.port";
 import { Worker, WorkerAccountDeletedError } from "../../../worker/domain/worker.entity";
+import { DeleteOwnerProjectsUseCase } from "../../../project/application/use-cases/manage-own-projects.use-case";
+import { Project } from "../../../project/domain/project.entity";
+import { InMemoryProjectRepository } from "../../../project/testing/in-memory-project.repository";
+import { InMemoryObjectStorage } from "../../../../shared-kernel/testing/in-memory-object-storage";
 import { AccountNotFoundError, DeletionPasswordMismatchError } from "../errors";
 import { DeleteWorkerAccountUseCase } from "./delete-worker-account.use-case";
 
@@ -61,6 +66,13 @@ function registeredWorker(): Worker {
   return worker;
 }
 
+function noProjects(): DeleteOwnerProjectsUseCase {
+  return new DeleteOwnerProjectsUseCase(
+    new InMemoryProjectRepository(),
+    new InMemoryObjectStorage(),
+  );
+}
+
 describe("DeleteWorkerAccountUseCase", () => {
   const now = new Date("2026-11-25T12:00:00Z");
 
@@ -68,7 +80,11 @@ describe("DeleteWorkerAccountUseCase", () => {
     const repository = new InMemoryWorkerRepository();
     const worker = registeredWorker();
     await repository.save(worker);
-    const useCase = new DeleteWorkerAccountUseCase(repository, new FakePasswordHasher());
+    const useCase = new DeleteWorkerAccountUseCase(
+      repository,
+      new FakePasswordHasher(),
+      noProjects(),
+    );
 
     await useCase.execute(worker.id, "senha-segura", now);
 
@@ -88,7 +104,11 @@ describe("DeleteWorkerAccountUseCase", () => {
     const repository = new InMemoryWorkerRepository();
     const worker = registeredWorker();
     await repository.save(worker);
-    const useCase = new DeleteWorkerAccountUseCase(repository, new FakePasswordHasher());
+    const useCase = new DeleteWorkerAccountUseCase(
+      repository,
+      new FakePasswordHasher(),
+      noProjects(),
+    );
 
     await expect(useCase.execute(worker.id, "outra-senha", now)).rejects.toThrow(
       DeletionPasswordMismatchError,
@@ -100,10 +120,57 @@ describe("DeleteWorkerAccountUseCase", () => {
     const useCase = new DeleteWorkerAccountUseCase(
       new InMemoryWorkerRepository(),
       new FakePasswordHasher(),
+      noProjects(),
     );
     await expect(useCase.execute("nao-existe", "senha-segura", now)).rejects.toThrow(
       AccountNotFoundError,
     );
+  });
+
+  it("apaga os projetos do trabalhador e limpa o perfil público", async () => {
+    const repository = new InMemoryWorkerRepository();
+    const worker = registeredWorker();
+    worker.updateProfile({
+      phone: null,
+      bio: null,
+      segments: [],
+      softwares: [],
+      headline: "Soldadora TIG",
+      area: "FABRICACAO",
+      city: "Betim",
+      state: BrazilianState.create("MG"),
+      publicProfile: true,
+    });
+    await repository.save(worker);
+    const projects = new InMemoryProjectRepository();
+    const storage = new InMemoryObjectStorage();
+    const project = Project.create(
+      { role: "WORKER", id: worker.id },
+      {
+        title: "Mezanino metálico",
+        description: "Soldagem completa de mezanino em perfil W para loja.",
+        area: "FABRICACAO",
+        city: null,
+        state: null,
+        year: null,
+      },
+      now,
+    );
+    await projects.save(project);
+    const useCase = new DeleteWorkerAccountUseCase(
+      repository,
+      new FakePasswordHasher(),
+      new DeleteOwnerProjectsUseCase(projects, storage),
+    );
+
+    await useCase.execute(worker.id, "senha-segura", now);
+
+    expect(projects.projects.size).toBe(0);
+    const deleted = await repository.findById(worker.id);
+    expect(deleted?.publicProfile).toBe(false);
+    expect(deleted?.headline).toBeNull();
+    expect(deleted?.city).toBeNull();
+    expect(deleted?.state).toBeNull();
   });
 
   it("conta excluída não pode ser suspensa nem reativada pelo admin", async () => {

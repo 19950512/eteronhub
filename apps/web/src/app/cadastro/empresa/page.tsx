@@ -52,7 +52,7 @@ export default function RegisterCompanyPage(): JSX.Element {
 
   return (
     <AuthShell
-      image={marketImages.steelAssembly}
+      image={marketImages.beamLift}
       headline="Grandes negócios começam com boas conexões."
       description="Apresente sua empresa ao universo da construção metálica e encontre profissionais de toda a cadeia. Nas vagas, o nome da empresa só aparece para quem desbloquear o contato."
       highlights={[

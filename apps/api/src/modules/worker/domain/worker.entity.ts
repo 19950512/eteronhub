@@ -3,6 +3,7 @@ import {
   ConflictError,
   ValidationError,
 } from "../../../shared-kernel/domain/domain-error";
+import { BrazilianState } from "../../../shared-kernel/domain/brazilian-state.vo";
 import { Cpf } from "../../../shared-kernel/domain/cpf.vo";
 import {
   DELETED_ACCOUNT_NAME,
@@ -11,6 +12,7 @@ import {
 } from "../../../shared-kernel/domain/deleted-account";
 import { Email } from "../../../shared-kernel/domain/email.vo";
 import { PhoneNumber } from "../../../shared-kernel/domain/phone-number.vo";
+import { ValueChainArea } from "../../../shared-kernel/domain/value-chain-area";
 import { WorkerSegment } from "./worker-segment";
 import { WorkerSoftware } from "./worker-software.vo";
 
@@ -24,6 +26,8 @@ export class WorkerAccountDeletedError extends ConflictError {}
 export const WORKER_BIO_MAX_LENGTH = 2000;
 export const WORKER_MAX_SEGMENTS = 10;
 export const WORKER_MAX_SOFTWARES = 20;
+export const WORKER_HEADLINE_MAX_LENGTH = 80;
+const CITY_MAX_LENGTH = 100;
 
 export interface WorkerProps {
   id: string;
@@ -36,6 +40,11 @@ export interface WorkerProps {
   bio: string | null;
   segments: WorkerSegment[];
   softwares: WorkerSoftware[];
+  headline: string | null;
+  area: ValueChainArea | null;
+  city: string | null;
+  state: BrazilianState | null;
+  publicProfile: boolean;
   createdAt: Date;
   deletedAt?: Date | null;
 }
@@ -45,6 +54,11 @@ export interface WorkerProfileInput {
   bio: string | null;
   segments: WorkerSegment[];
   softwares: WorkerSoftware[];
+  headline?: string | null;
+  area?: ValueChainArea | null;
+  city?: string | null;
+  state?: BrazilianState | null;
+  publicProfile?: boolean;
 }
 
 export interface WorkerProfileView {
@@ -56,6 +70,11 @@ export interface WorkerProfileView {
   bio: string | null;
   segments: WorkerSegment[];
   softwares: { name: string; version: string | null }[];
+  headline: string | null;
+  area: ValueChainArea | null;
+  city: string | null;
+  state: string | null;
+  publicProfile: boolean;
   createdAt: Date;
 }
 
@@ -79,6 +98,11 @@ export class Worker {
       bio: null,
       segments: [],
       softwares: [],
+      headline: null,
+      area: null,
+      city: null,
+      state: null,
+      publicProfile: false,
       createdAt: new Date(),
     });
   }
@@ -117,10 +141,43 @@ export class Worker {
       }
     });
 
+    const headline = input.headline?.trim().replace(/\s+/g, " ") || null;
+    if (headline && headline.length > WORKER_HEADLINE_MAX_LENGTH) {
+      throw new InvalidWorkerProfileError(
+        `Especialidade deve ter no máximo ${WORKER_HEADLINE_MAX_LENGTH} caracteres`,
+      );
+    }
+
+    const city = input.city?.trim().replace(/\s+/g, " ") || null;
+    const state = input.state ?? null;
+    if (city && city.length > CITY_MAX_LENGTH) {
+      throw new InvalidWorkerProfileError(
+        `Cidade deve ter no máximo ${CITY_MAX_LENGTH} caracteres`,
+      );
+    }
+    if (Boolean(city) !== Boolean(state)) {
+      throw new InvalidWorkerProfileError("Informe a cidade e a UF juntas");
+    }
+
+    const area = input.area ?? null;
+    const publicProfile = input.publicProfile ?? false;
+    // invariant: perfil público sem esses dados viraria um card vazio no
+    // diretório — e sem cidade/UF o filtro por região não acha ninguém.
+    if (publicProfile && (!headline || !area || !city)) {
+      throw new InvalidWorkerProfileError(
+        "Para deixar o perfil público, informe especialidade, área de atuação, cidade e UF",
+      );
+    }
+
     this.props.phone = input.phone;
     this.props.bio = bio;
     this.props.segments = segments;
     this.props.softwares = [...input.softwares];
+    this.props.headline = headline;
+    this.props.area = area;
+    this.props.city = city;
+    this.props.state = state;
+    this.props.publicProfile = publicProfile;
   }
 
   /**
@@ -139,6 +196,11 @@ export class Worker {
     this.props.bio = null;
     this.props.segments = [];
     this.props.softwares = [];
+    this.props.headline = null;
+    this.props.area = null;
+    this.props.city = null;
+    this.props.state = null;
+    this.props.publicProfile = false;
     this.props.status = "DELETED";
     this.props.deletedAt = now;
   }
@@ -178,6 +240,11 @@ export class Worker {
         name: software.name,
         version: software.version,
       })),
+      headline: this.props.headline,
+      area: this.props.area,
+      city: this.props.city,
+      state: this.props.state?.value ?? null,
+      publicProfile: this.props.publicProfile,
       createdAt: this.props.createdAt,
     };
   }
@@ -220,6 +287,26 @@ export class Worker {
 
   get softwares(): readonly WorkerSoftware[] {
     return this.props.softwares;
+  }
+
+  get headline(): string | null {
+    return this.props.headline;
+  }
+
+  get area(): ValueChainArea | null {
+    return this.props.area;
+  }
+
+  get city(): string | null {
+    return this.props.city;
+  }
+
+  get state(): BrazilianState | null {
+    return this.props.state;
+  }
+
+  get publicProfile(): boolean {
+    return this.props.publicProfile;
   }
 
   get createdAt(): Date {

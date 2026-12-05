@@ -6,13 +6,15 @@ textos públicos estão em `/politica-de-privacidade` e `/termos-de-uso`.
 
 ## O que está implementado
 
-| Requisito                                                                                               | Onde                                                                                                          |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Aceite explícito, em caixas separadas e desmarcadas, de Termos, Política e maioridade (18+) no cadastro | `apps/web/src/components/legal/legal-consent-fields.tsx`; regra em `shared-kernel/domain/legal-consent.vo.ts` |
-| Prova do consentimento (art. 8º §2º): versão dos documentos, data, IP e navegador                       | tabela `ConsentRecord` (só inserção), gravada por `CONSENT_LOG` antes de a conta existir                      |
-| Acesso e portabilidade (art. 18, II e V): arquivo JSON com tudo o que guardamos                         | `GET /me/privacy/export` → `ExportPersonalDataUseCase` + `PrismaPersonalDataReader`                           |
-| Eliminação (art. 18, VI): exclusão imediata pelo próprio titular, com senha                             | `POST /me/privacy/account-deletion` → `DeleteWorkerAccountUseCase` / `DeleteCompanyAccountUseCase`            |
-| Painel do titular                                                                                       | seção "Privacidade e dados" em `/painel/perfil` e `/empresa/perfil`                                           |
+| Requisito                                                                                               | Onde                                                                                                               |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Aceite explícito, em caixas separadas e desmarcadas, de Termos, Política e maioridade (18+) no cadastro | `apps/web/src/components/legal/legal-consent-fields.tsx`; regra em `shared-kernel/domain/legal-consent.vo.ts`      |
+| Prova do consentimento (art. 8º §2º): versão dos documentos, data, IP e navegador                       | tabela `ConsentRecord` (só inserção), gravada por `CONSENT_LOG` antes de a conta existir                           |
+| Acesso e portabilidade (art. 18, II e V): arquivo JSON com tudo o que guardamos                         | `GET /me/privacy/export` → `ExportPersonalDataUseCase` + `PrismaPersonalDataReader`                                |
+| Eliminação (art. 18, VI): exclusão imediata pelo próprio titular, com senha                             | `POST /me/privacy/account-deletion` → `DeleteWorkerAccountUseCase` / `DeleteCompanyAccountUseCase`                 |
+| Painel do titular                                                                                       | seção "Privacidade e dados" em `/painel/perfil` e `/empresa/perfil`                                                |
+| Perfil público por consentimento: desligado por padrão, liga/desliga no próprio perfil                  | `Worker.publicProfile` / `Company.publicProfile`; leitura pública só em `PrismaDirectoryReader` (select explícito) |
+| Fotos de projetos sem metadados (EXIF/GPS) e com tamanho limitado                                       | `SharpImageProcessor` (`modules/project/infra/images`)                                                             |
 
 ## Versões dos documentos
 
@@ -27,10 +29,10 @@ da versão anterior; pedir novo aceite ainda não está implementado.
 É anonimização, não `DELETE`: o id continua, porque pagamentos, créditos e desbloqueios
 apontam para ele e são registros financeiros de guarda obrigatória (art. 16, I).
 
-| Conta       | Apagado                                                                                                                        | Mantido (e por quê)                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Trabalhador | nome (vira "Conta excluída"), e-mail (vira `excluida-<id>@conta-excluida.invalid`), senha, telefone, bio, segmentos, softwares | CPF — identifica o pagador dos Pix já feitos                                                            |
-| Empresa     | nome fantasia, e-mail, senha, setor, cidade/UF, WhatsApp, site; vagas abertas/em moderação/rascunho viram `CLOSED`             | CNPJ e razão social — dado cadastral público da PJ, aparece no histórico de quem pagou pelo desbloqueio |
+| Conta       | Apagado                                                                                                                                                                                                                             | Mantido (e por quê)                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Trabalhador | nome (vira "Conta excluída"), e-mail (vira `excluida-<id>@conta-excluida.invalid`), senha, telefone, bio, segmentos, softwares, especialidade, área, cidade/UF, perfil público; projetos e fotos são apagados (registro e arquivos) | CPF — identifica o pagador dos Pix já feitos                                                            |
+| Empresa     | nome fantasia, e-mail, senha, setor, cidade/UF, WhatsApp, site, apresentação, serviços, área, perfil público; projetos e fotos apagados; vagas abertas/em moderação/rascunho viram `CLOSED`                                         | CNPJ e razão social — dado cadastral público da PJ, aparece no histórico de quem pagou pelo desbloqueio |
 
 O status vira `DELETED` e `deletedAt` é preenchido. O `AccountStatusReader` só aceita
 `ACTIVE`, então tokens já emitidos param de valer na hora. Uma conta excluída não pode
@@ -48,6 +50,18 @@ continuam com acesso ao que compraram.
 - **Banco Inter**: a cobrança Pix leva só valor e descrição (`banco-inter-pix.gateway.ts`);
   nome e CPF do trabalhador não são enviados.
 - **Cloudflare** (proxy do domínio) e o servidor da VPS.
+- **Cloudflare R2**: armazena e entrega as fotos dos projetos (já sem metadados).
+
+## Perfil público e diretório
+
+- O diretório (`/directory/*`) e a vitrine (`/projects`) só mostram quem ligou o
+  perfil público e está `ACTIVE`. Desligar a opção tira perfil e projetos do ar na
+  hora — a consulta filtra no banco, não há cópia em cache.
+- Profissional: nunca saem CPF, e-mail nem telefone. Empresa: nunca saem CNPJ,
+  e-mail, WhatsApp nem site — o contato da empresa continua só pelo desbloqueio
+  pago de vaga, e o perfil público não aponta para as vagas da empresa.
+- Projetos entram no ar sem revisão prévia; a moderação (`/admin/projetos`) retira
+  com motivo visível ao dono.
 - Não há analytics, cookies de publicidade nem e-mail marketing.
 
 ## Pendências (fora do código)

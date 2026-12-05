@@ -11,6 +11,7 @@ import {
 } from "../../../shared-kernel/domain/deleted-account";
 import { Email } from "../../../shared-kernel/domain/email.vo";
 import { PhoneNumber } from "../../../shared-kernel/domain/phone-number.vo";
+import { ValueChainArea } from "../../../shared-kernel/domain/value-chain-area";
 import { CompanySector } from "./company-sector";
 import { Website } from "./website.vo";
 
@@ -24,6 +25,10 @@ export class CompanyAccountDeletedError extends ConflictError {}
 const NOME_FANTASIA_MIN_LENGTH = 2;
 const NOME_FANTASIA_MAX_LENGTH = 100;
 const CITY_MAX_LENGTH = 100;
+export const COMPANY_DESCRIPTION_MAX_LENGTH = 2000;
+export const COMPANY_MAX_SERVICES = 20;
+const SERVICE_MIN_LENGTH = 2;
+const SERVICE_MAX_LENGTH = 80;
 
 export interface CompanyProps {
   id: string;
@@ -38,6 +43,10 @@ export interface CompanyProps {
   state: BrazilianState | null;
   whatsapp: PhoneNumber | null;
   website: Website | null;
+  description: string | null;
+  services: string[];
+  area: ValueChainArea | null;
+  publicProfile: boolean;
   createdAt: Date;
   deletedAt?: Date | null;
 }
@@ -49,6 +58,10 @@ export interface CompanyProfileInput {
   state: BrazilianState | null;
   whatsapp: PhoneNumber | null;
   website: Website | null;
+  description?: string | null;
+  services?: string[];
+  area?: ValueChainArea | null;
+  publicProfile?: boolean;
 }
 
 // invariant: visão exclusiva da própria empresa (rota /companies/me). Nada
@@ -65,6 +78,10 @@ export interface CompanyProfileView {
   state: string | null;
   whatsapp: string | null;
   website: string | null;
+  description: string | null;
+  services: string[];
+  area: ValueChainArea | null;
+  publicProfile: boolean;
   createdAt: Date;
 }
 
@@ -91,6 +108,10 @@ export class Company {
       state: null,
       whatsapp: null,
       website: null,
+      description: null,
+      services: [],
+      area: null,
+      publicProfile: false,
       createdAt: new Date(),
     });
   }
@@ -121,7 +142,29 @@ export class Company {
       throw new InvalidCompanyProfileError("Informe a cidade e a UF juntas");
     }
 
+    const description = input.description?.trim() || null;
+    if (description && description.length > COMPANY_DESCRIPTION_MAX_LENGTH) {
+      throw new InvalidCompanyProfileError(
+        `Apresentação deve ter no máximo ${COMPANY_DESCRIPTION_MAX_LENGTH} caracteres`,
+      );
+    }
+
+    const services = this.normalizeServices(input.services ?? []);
+    const area = input.area ?? null;
+    const publicProfile = input.publicProfile ?? false;
+    // invariant: perfil público sem esses dados viraria um card vazio no
+    // diretório — e sem cidade/UF o filtro por região não acha a empresa.
+    if (publicProfile && (!area || !city || !description)) {
+      throw new InvalidCompanyProfileError(
+        "Para deixar o perfil público, informe área de atuação, cidade, UF e apresentação",
+      );
+    }
+
     this.props.nomeFantasia = nomeFantasia;
+    this.props.description = description;
+    this.props.services = services;
+    this.props.area = area;
+    this.props.publicProfile = publicProfile;
     this.props.sector = input.sector;
     this.props.city = city;
     this.props.state = input.state;
@@ -147,6 +190,10 @@ export class Company {
     this.props.state = null;
     this.props.whatsapp = null;
     this.props.website = null;
+    this.props.description = null;
+    this.props.services = [];
+    this.props.area = null;
+    this.props.publicProfile = false;
     this.props.status = "DELETED";
     this.props.deletedAt = now;
   }
@@ -167,6 +214,29 @@ export class Company {
     this.props.status = "ACTIVE";
   }
 
+  private normalizeServices(raw: string[]): string[] {
+    const services: string[] = [];
+    for (const item of raw) {
+      const service = item.trim().replace(/\s+/g, " ");
+      if (!service) continue;
+      if (service.length < SERVICE_MIN_LENGTH || service.length > SERVICE_MAX_LENGTH) {
+        throw new InvalidCompanyProfileError(
+          `Cada produto ou serviço deve ter entre ${SERVICE_MIN_LENGTH} e ${SERVICE_MAX_LENGTH} caracteres`,
+        );
+      }
+      if (services.some((existing) => existing.toLowerCase() === service.toLowerCase())) {
+        continue;
+      }
+      services.push(service);
+    }
+    if (services.length > COMPANY_MAX_SERVICES) {
+      throw new InvalidCompanyProfileError(
+        `Informe no máximo ${COMPANY_MAX_SERVICES} produtos ou serviços`,
+      );
+    }
+    return services;
+  }
+
   private ensureNotDeleted(): void {
     if (this.props.status === "DELETED") {
       throw new CompanyAccountDeletedError("Esta conta de empresa foi excluída");
@@ -185,6 +255,10 @@ export class Company {
       state: this.props.state?.value ?? null,
       whatsapp: this.props.whatsapp?.value ?? null,
       website: this.props.website?.value ?? null,
+      description: this.props.description,
+      services: [...this.props.services],
+      area: this.props.area,
+      publicProfile: this.props.publicProfile,
       createdAt: this.props.createdAt,
     };
   }
@@ -235,6 +309,22 @@ export class Company {
 
   get website(): Website | null {
     return this.props.website;
+  }
+
+  get description(): string | null {
+    return this.props.description;
+  }
+
+  get services(): readonly string[] {
+    return this.props.services;
+  }
+
+  get area(): ValueChainArea | null {
+    return this.props.area;
+  }
+
+  get publicProfile(): boolean {
+    return this.props.publicProfile;
   }
 
   get createdAt(): Date {

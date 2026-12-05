@@ -5,6 +5,7 @@ import { CompanyRepository } from "../../../company/application/ports/company-re
 import { COMPANY_REPOSITORY } from "../../../company/company.tokens";
 import { JobPostingRepository } from "../../../job-posting/application/ports/job-posting-repository.port";
 import { JOB_POSTING_REPOSITORY } from "../../../job-posting/job-posting.tokens";
+import { DeleteOwnerProjectsUseCase } from "../../../project/application/use-cases/manage-own-projects.use-case";
 import { AccountNotFoundError, DeletionPasswordMismatchError } from "../errors";
 
 @Injectable()
@@ -16,6 +17,7 @@ export class DeleteCompanyAccountUseCase {
     @Inject(JOB_POSTING_REPOSITORY)
     private readonly jobPostingRepository: JobPostingRepository,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
+    private readonly deleteOwnerProjects: DeleteOwnerProjectsUseCase,
   ) {}
 
   async execute(companyId: string, password: string, now = new Date()): Promise<void> {
@@ -27,7 +29,7 @@ export class DeleteCompanyAccountUseCase {
       throw new DeletionPasswordMismatchError();
     }
 
-    // hazard: sem transação entre os repositórios. As vagas saem do ar antes de
+    // hazard: sem transação entre os repositórios. Vagas e projetos saem do ar antes de
     // a conta ser anonimizada: se o segundo passo falhar, a empresa continua com
     // acesso e pode tentar de novo — o contrário deixaria vaga publicada de uma
     // conta já excluída.
@@ -40,11 +42,16 @@ export class DeleteCompanyAccountUseCase {
       }
     }
 
+    const projects = await this.deleteOwnerProjects.execute({
+      role: "COMPANY",
+      id: companyId,
+    });
+
     company.deleteAccount(now);
     await this.companyRepository.save(company);
 
     this.logger.log(
-      `Conta de empresa ${companyId} excluída a pedido do titular; ${withdrawn} vaga(s) encerrada(s)`,
+      `Conta de empresa ${companyId} excluída a pedido do titular; ${withdrawn} vaga(s) encerrada(s), ${projects} projeto(s) apagado(s)`,
     );
   }
 }

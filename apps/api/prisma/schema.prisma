@@ -14,20 +14,38 @@ enum CompanyStatus {
 }
 
 model Company {
-  id           String         @id @default(uuid())
-  cnpj         String         @unique
-  razaoSocial  String
-  nomeFantasia String?
-  email        String         @unique
-  passwordHash String
-  status       CompanyStatus  @default(ACTIVE)
-  sector       CompanySector?
-  city         String?
-  state        String?
-  whatsapp     String?
-  website      String?
-  createdAt    DateTime       @default(now())
-  deletedAt    DateTime?
+  id            String          @id @default(uuid())
+  cnpj          String          @unique
+  razaoSocial   String
+  nomeFantasia  String?
+  email         String          @unique
+  passwordHash  String
+  status        CompanyStatus   @default(ACTIVE)
+  sector        CompanySector?
+  city          String?
+  state         String?
+  whatsapp      String?
+  website       String?
+  description   String?
+  services      String[]        @default([])
+  area          ValueChainArea?
+  // invariant: começa desligado — o perfil só entra no diretório público
+  // depois que a própria empresa liga a opção (LGPD, consentimento).
+  publicProfile Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  deletedAt     DateTime?
+
+  @@index([publicProfile, status])
+}
+
+// invariant: espelha VALUE_CHAIN_AREAS em shared-kernel/domain/value-chain-area.ts.
+enum ValueChainArea {
+  ENGENHARIA
+  PROJETOS
+  FABRICACAO
+  MONTAGEM
+  FORNECEDORES
+  TECNOLOGIA
 }
 
 enum CompanySector {
@@ -50,20 +68,29 @@ enum WorkerStatus {
 }
 
 model Worker {
-  id           String          @id @default(uuid())
-  cpf          String          @unique
-  nome         String
-  email        String          @unique
-  passwordHash String
-  status       WorkerStatus    @default(ACTIVE)
-  phone        String?
-  bio          String?
-  segments     WorkerSegment[] @default([])
+  id            String          @id @default(uuid())
+  cpf           String          @unique
+  nome          String
+  email         String          @unique
+  passwordHash  String
+  status        WorkerStatus    @default(ACTIVE)
+  phone         String?
+  bio           String?
+  segments      WorkerSegment[] @default([])
   // why: lista curta (máx. 20) sempre lida e gravada junto do perfil, sem
   // consulta por software — JSON evita uma tabela só para isso.
-  softwares    Json            @default("[]")
-  createdAt    DateTime        @default(now())
-  deletedAt    DateTime?
+  softwares     Json            @default("[]")
+  headline      String?
+  area          ValueChainArea?
+  city          String?
+  state         String?
+  // invariant: começa desligado — o perfil só entra no diretório público
+  // depois que o próprio trabalhador liga a opção (LGPD, consentimento).
+  publicProfile Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  deletedAt     DateTime?
+
+  @@index([publicProfile, status])
 }
 
 enum WorkerSegment {
@@ -230,6 +257,40 @@ model JobUnlock {
   // apps/api/src/modules/job-unlock/infra/persistence/prisma-job-unlock.writer.ts.
   @@unique([workerId, jobPostingId])
   @@index([workerId])
+}
+
+enum ProjectOwnerRole {
+  WORKER
+  COMPANY
+}
+
+enum ProjectStatus {
+  PUBLISHED
+  REMOVED
+}
+
+// why: ownerId não é @relation pelo mesmo motivo de JobPosting.companyId: o dono
+// pode ser Worker ou Company, e cada agregado é dono da própria tabela.
+model Project {
+  id            String           @id @default(uuid())
+  ownerRole     ProjectOwnerRole
+  ownerId       String
+  title         String
+  description   String
+  area          ValueChainArea
+  city          String?
+  state         String?
+  year          Int?
+  // why: no máximo 8 fotos, sempre lidas e gravadas junto do projeto — JSON
+  // evita uma tabela só para isso (mesmo critério de Worker.softwares).
+  photos        Json             @default("[]")
+  status        ProjectStatus    @default(PUBLISHED)
+  removalReason String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([ownerRole, ownerId])
+  @@index([status, createdAt])
 }
 
 // invariant: com várias réplicas da API, cada job agendado roda em no máximo

@@ -15,15 +15,19 @@ export function LogoMark({ size = 32, className }: LogoMarkProps): JSX.Element {
       aria-hidden="true"
       focusable="false"
     >
+      <rect width="64" height="64" rx="14" fill="var(--steel-900)" />
       <path
-        d="M32 5.5 55 18.75v26.5L32 58.5 9 45.25v-26.5Z"
-        fill="var(--spark-600)"
-        stroke="var(--spark-600)"
-        strokeWidth="5"
+        d="M14 46 32 16 50 46Z M32 16v30 M21.5 34h21"
+        fill="none"
+        stroke="#f3f6f7"
+        strokeWidth="4.5"
         strokeLinejoin="round"
+        strokeLinecap="round"
       />
-      <path d="M22 19h21v6H28v4h12v6H28v4h15v6H22Z" fill="#fff" />
-      <circle cx="45.5" cy="32" r="2.75" fill="#fff" />
+      <circle cx="32" cy="34" r="5.5" fill="var(--brass-400)" />
+      <circle cx="14" cy="46" r="3.5" fill="var(--brass-400)" />
+      <circle cx="50" cy="46" r="3.5" fill="var(--brass-400)" />
+      <circle cx="32" cy="16" r="3.5" fill="var(--brass-400)" />
     </svg>
   );
 }
@@ -37,8 +41,8 @@ export function Logo({ size = 32, className }: LogoProps): JSX.Element {
   return (
     <span className={["logo", className].filter(Boolean).join(" ")}>
       <LogoMark size={size} />
-      <span>
-        Eteron <span className="logo-accent">Hub</span>
+      <span className="logo-word">
+        eteron<span className="logo-accent">hub</span>
       </span>
     </span>
   );

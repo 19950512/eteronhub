@@ -4,8 +4,9 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
-import { loadEnv } from "./infra/config/env";
+import { loadEnv, loadObjectStorageConfig } from "./infra/config/env";
 import { DomainErrorFilter } from "./infra/http/domain-error.filter";
+import { LOCAL_UPLOADS_ROUTE } from "./shared-kernel/infra/object-storage/local-disk-object-storage";
 
 async function bootstrap(): Promise<void> {
   const env = loadEnv();
@@ -17,6 +18,10 @@ async function bootstrap(): Promise<void> {
     app.set("trust proxy", env.trustProxyHops);
   }
   app.enableCors({ origin: env.corsOrigins });
+  const storage = loadObjectStorageConfig();
+  if (storage.kind === "local") {
+    app.useStaticAssets(storage.root, { prefix: LOCAL_UPLOADS_ROUTE });
+  }
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new DomainErrorFilter());
   await app.listen(env.port);

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma, Worker as WorkerRecord } from "@prisma/client";
 import { PrismaService } from "../../../../infra/prisma/prisma.service";
+import { BrazilianState } from "../../../../shared-kernel/domain/brazilian-state.vo";
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
 import { PhoneNumber } from "../../../../shared-kernel/domain/phone-number.vo";
@@ -24,6 +25,11 @@ export class PrismaWorkerRepository implements WorkerRepository {
       bio: worker.bio,
       segments: [...worker.segments],
       softwares: this.softwaresToJson(worker),
+      headline: worker.headline,
+      area: worker.area,
+      city: worker.city,
+      state: worker.state?.value ?? null,
+      publicProfile: worker.publicProfile,
     };
     await this.prisma.worker.upsert({
       where: { id: worker.id },
@@ -100,6 +106,11 @@ export class PrismaWorkerRepository implements WorkerRepository {
       bio: record.bio,
       segments: record.segments.map(parseWorkerSegment),
       softwares: this.softwaresFromJson(record.softwares),
+      headline: record.headline,
+      area: record.area,
+      city: record.city,
+      state: record.state ? BrazilianState.create(record.state) : null,
+      publicProfile: record.publicProfile,
       createdAt: record.createdAt,
       deletedAt: record.deletedAt,
     });

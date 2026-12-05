@@ -125,7 +125,34 @@ export default function TermosDeUsoPage(): JSX.Element {
       </section>
 
       <section>
-        <h2>6. Uso proibido</h2>
+        <h2>6. Perfil público e projetos</h2>
+        <p>
+          Profissionais e empresas podem, se quiserem, deixar o perfil visível no
+          diretório público e publicar projetos com fotos. O perfil começa oculto; você
+          liga e desliga essa opção quando quiser, e ao desligar o perfil e os projetos
+          saem do ar na hora.
+        </p>
+        <p>Ao publicar um projeto, você declara que:</p>
+        <ul>
+          <li>participou de fato do trabalho mostrado, no papel que descreve;</li>
+          <li>
+            tem direito de usar as fotos (são suas ou você tem autorização de quem as fez)
+            e de mostrar a obra, sem violar sigilo com o cliente;
+          </li>
+          <li>
+            as fotos não mostram pessoas identificáveis sem autorização delas, nem dados
+            pessoais de terceiros.
+          </li>
+        </ul>
+        <p>
+          Você continua dono do conteúdo e nos autoriza a exibi-lo na plataforma enquanto
+          ele estiver publicado. Projetos entram no ar sem revisão prévia; a moderação
+          pode retirá-los depois, informando o motivo.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Uso proibido</h2>
         <p>Em qualquer tipo de conta, não é permitido:</p>
         <ul>
           <li>criar contas falsas ou em nome de terceiros;</li>
@@ -134,22 +161,26 @@ export default function TermosDeUsoPage(): JSX.Element {
             revender contatos obtidos aqui;
           </li>
           <li>usar os contatos para spam, assédio ou qualquer fim que não a vaga;</li>
+          <li>
+            publicar projeto, foto ou perfil falso, de outra pessoa ou empresa, ou com
+            conteúdo ofensivo, ilegal ou publicitário sem relação com o setor;
+          </li>
           <li>tentar invadir, sobrecarregar ou atrapalhar o funcionamento do serviço.</li>
         </ul>
       </section>
 
       <section>
-        <h2>7. Moderação e suspensão</h2>
+        <h2>8. Moderação e suspensão</h2>
         <p>
-          Podemos reprovar ou tirar do ar vagas e suspender contas que descumpram estes
-          Termos ou a lei, inclusive após denúncia. Sempre que possível, informamos o
-          motivo. Uma suspensão impede o acesso, mas não apaga os registros que a lei
-          manda guardar.
+          Podemos reprovar ou tirar do ar vagas e projetos e suspender contas que
+          descumpram estes Termos ou a lei, inclusive após denúncia. Sempre que possível,
+          informamos o motivo. Uma suspensão impede o acesso, mas não apaga os registros
+          que a lei manda guardar.
         </p>
       </section>
 
       <section>
-        <h2>8. Responsabilidades</h2>
+        <h2>9. Responsabilidades</h2>
         <p>
           Revisamos as vagas antes da publicação, mas não conseguimos verificar tudo o que
           empresas e trabalhadores informam. Não respondemos por acordos, contratações,
@@ -161,7 +192,7 @@ export default function TermosDeUsoPage(): JSX.Element {
       </section>
 
       <section>
-        <h2>9. Encerramento da conta</h2>
+        <h2>10. Encerramento da conta</h2>
         <p>
           Você pode excluir a conta a qualquer momento no seu perfil, em{" "}
           <strong>Privacidade e dados</strong>. A exclusão é definitiva: créditos que
@@ -172,7 +203,7 @@ export default function TermosDeUsoPage(): JSX.Element {
       </section>
 
       <section>
-        <h2>10. Mudanças nestes Termos</h2>
+        <h2>11. Mudanças nestes Termos</h2>
         <p>
           Quando o texto mudar, a versão e a data no topo da página mudam junto. Mudanças
           relevantes são avisadas pelo e-mail cadastrado e, quando necessário, pediremos
@@ -181,7 +212,7 @@ export default function TermosDeUsoPage(): JSX.Element {
       </section>
 
       <section>
-        <h2>11. Lei aplicável e contato</h2>
+        <h2>12. Lei aplicável e contato</h2>
         <p>
           Estes Termos seguem a lei brasileira. Para quem é consumidor, vale o foro do
           próprio domicílio. Dúvidas sobre estes Termos: {mail}.
