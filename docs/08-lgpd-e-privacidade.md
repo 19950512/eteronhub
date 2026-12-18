@@ -50,9 +50,9 @@ ninguém desbloqueou é apagada inteira. As de empresa ficam guardadas como `CLO
 
 - **Banco Inter**: a cobrança Pix leva só valor e descrição (`banco-inter-pix.gateway.ts`);
   nome e CPF do profissional não são enviados.
-- **Cloudflare** (proxy do domínio) e o servidor da VPS, onde ficam também as fotos dos
-  projetos (já sem metadados). Se as fotos passarem para o Cloudflare R2, a seção 6 da
-  Política precisa citar isso, com versão nova.
+- **Cloudflare** (proxy do domínio) e o servidor da VPS.
+- **Cloudflare R2**: armazena e entrega as fotos dos projetos (já sem metadados). Se as
+  fotos passarem para o volume da VPS, a seção 6 da Política precisa mudar, com versão nova.
 
 ## Perfil público e diretório
 

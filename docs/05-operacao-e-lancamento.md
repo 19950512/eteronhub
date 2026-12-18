@@ -181,10 +181,12 @@ $C up -d
 
 Para reverter, veja a seção 6.
 
-**Fotos dos projetos:** sem as variáveis `STORAGE_*` no `.env`, as fotos ficam no volume `eteronhub_eteronhub-uploads`, servidas pela própria API em `https://eteronhub.com.br/api/uploads/`. Três cuidados:
+**Permissões:** rode o `git pull` com o `umask` padrão (`022` ou `002`). Com `umask 077`, os arquivos novos entram na imagem sem leitura para o usuário `node`, e a migration falha com `EACCES` em `prisma/schema.prisma`.
 
-- O nginx do domínio precisa de `client_max_body_size 12m` no bloco de `/api/` (repositório `nginx-64.23.245.134`). Com o valor atual de `1M`, foto de celular é recusada com 413 antes de chegar à API.
-- O volume não entra no backup do banco. Inclua-o: `docker run --rm -v eteronhub_eteronhub-uploads:/dados:ro -v ~/backups:/saida alpine tar czf /saida/uploads-$(date +%F).tgz -C /dados .`
+**Fotos dos projetos:** a produção usa o Cloudflare R2 (bucket `eteronhub`, entregue em `https://fotos.eteronhub.com.br`). Sem as variáveis `STORAGE_*` no `.env`, as fotos passam a ficar no volume `eteronhub_eteronhub-uploads`, servidas pela própria API em `https://eteronhub.com.br/api/uploads/`. Três cuidados:
+
+- O nginx do domínio precisa de `client_max_body_size 12m` no bloco de `/api/` (repositório `nginx-64.23.245.134`). Sem isso vale o `1M` do server, e foto de celular é recusada com 413 antes de chegar à API.
+- Se usar o volume, ele não entra no backup do banco. Inclua-o: `docker run --rm -v eteronhub_eteronhub-uploads:/dados:ro -v ~/backups:/saida alpine tar czf /saida/uploads-$(date +%F).tgz -C /dados .`
 - Para migrar para o Cloudflare R2, copie antes os arquivos do volume para o bucket e só depois preencha as `STORAGE_*`.
 
 Depois do deploy, entre com uma conta de teste, crie um projeto e envie uma foto de celular (acima de 1 MB). O smoke test não cobre isso.

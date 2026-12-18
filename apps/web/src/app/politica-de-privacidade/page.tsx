@@ -230,9 +230,13 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
           </li>
           <li>
             <strong>Provedores de infraestrutura</strong>: o servidor em nuvem onde ficam
-            a aplicação, o banco de dados e as fotos dos projetos, e a Cloudflare, que
-            protege e entrega o site (por ela passa o tráfego, inclusive o seu IP). Eles
-            tratam os dados só sob nossas instruções.
+            a aplicação e o banco de dados, e a Cloudflare, que protege e entrega o site
+            (por ela passa o tráfego, inclusive o seu IP). Eles tratam os dados só sob
+            nossas instruções.
+          </li>
+          <li>
+            <strong>Cloudflare R2</strong>, onde ficam guardadas e de onde são entregues
+            as fotos dos projetos.
           </li>
           <li>
             <strong>Autoridades públicas</strong>, quando a lei ou uma ordem judicial
