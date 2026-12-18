@@ -16,16 +16,20 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { Logo, LogoMark } from "../../components/brand/logo";
-import { JobCard, JobCardSkeleton } from "../../components/jobs/job-card";
+import {
+  OpportunityCard,
+  OpportunityCardSkeleton,
+} from "../../components/opportunities/opportunity-card";
 import { Alert } from "../../components/ui/alert";
 import { EmptyState } from "../../components/ui/empty-state";
 import { Field } from "../../components/ui/field";
 import { PageHeader } from "../../components/ui/page-header";
 import { StatusBadge } from "../../components/ui/status-badge";
+import type { JobPostingPublicView } from "../../lib/api/job-postings";
 
 export const metadata: Metadata = {
   title: "Design System",
-  description: "Tokens, componentes e padrões visuais do Eteron Hub.",
+  description: "Tokens, componentes e padrões visuais do EteronHub.",
   robots: { index: false },
 };
 
@@ -79,8 +83,10 @@ const ICONS = [
   { icon: ShieldCheck, name: "ShieldCheck" },
 ];
 
-const SAMPLE_JOB = {
+const SAMPLE_JOB: JobPostingPublicView = {
   id: "exemplo",
+  kind: "JOB",
+  publishedBy: "COMPANY",
   title: "Soldador MIG/MAG — estruturas metálicas",
   description: "",
   requirements: "",
@@ -95,7 +101,7 @@ export default function DesignSystemPage(): JSX.Element {
   return (
     <div className="container page">
       <PageHeader
-        eyebrow="Eteron Hub"
+        eyebrow="EteronHub"
         title="Design System"
         description="Fonte da verdade visual do produto: tokens, componentes e padrões. Mobile-first, cores de texto e ação com contraste AA e tema claro/escuro automático."
       />
@@ -169,9 +175,9 @@ export default function DesignSystemPage(): JSX.Element {
             Display
           </p>
           <h1>Título 1 — Encontre sua próxima obra</h1>
-          <h2>Título 2 — Vagas recentes</h2>
+          <h2>Título 2 — Oportunidades recentes</h2>
           <h3>Título 3 — Soldador MIG/MAG</h3>
-          <p>Corpo — Toda vaga passa por moderação antes de ir ao ar.</p>
+          <p>Corpo — Toda oportunidade passa por moderação antes de ir ao ar.</p>
           <p className="text-sm text-muted">Pequeno / muted — Publicada em 12/11/2026</p>
           <span className="eyebrow">Eyebrow</span>
         </div>
@@ -262,7 +268,7 @@ export default function DesignSystemPage(): JSX.Element {
               className="segmented-option"
             >
               <HardHat aria-hidden="true" />
-              Trabalhador
+              Profissional
             </button>
             <button
               type="button"
@@ -301,13 +307,15 @@ export default function DesignSystemPage(): JSX.Element {
       <section className="ds-section" aria-labelledby="ds-alertas">
         <h2 id="ds-alertas">Alertas</h2>
         <div className="stack">
-          <Alert tone="info">Toda vaga passa por moderação antes de ir ao ar.</Alert>
+          <Alert tone="info">
+            Toda oportunidade passa por moderação antes de ir ao ar.
+          </Alert>
           <Alert tone="success" title="Pagamento confirmado!">
             Seus créditos já estão na carteira.
           </Alert>
-          <Alert tone="warning">Nossa equipe está revisando esta vaga.</Alert>
+          <Alert tone="warning">Nossa equipe está revisando esta oportunidade.</Alert>
           <Alert tone="error" title="Saldo insuficiente">
-            Compre créditos para desbloquear esta vaga.
+            Compre créditos para desbloquear esta oportunidade.
           </Alert>
         </div>
       </section>
@@ -315,8 +323,8 @@ export default function DesignSystemPage(): JSX.Element {
       <section className="ds-section" aria-labelledby="ds-cards">
         <h2 id="ds-cards">Cards</h2>
         <div className="job-list">
-          <JobCard jobPosting={SAMPLE_JOB} />
-          <JobCardSkeleton />
+          <OpportunityCard opportunity={SAMPLE_JOB} />
+          <OpportunityCardSkeleton />
         </div>
         <div className="grid-3">
           <div className="card card-inverse stack">

@@ -10,6 +10,7 @@ interface DirectoryFiltersProps {
   onChange: (next: Partial<DirectoryQueryState>) => void;
   searchLabel: string;
   searchPlaceholder: string;
+  allLabel: string;
 }
 
 export function DirectoryFilters({
@@ -17,6 +18,7 @@ export function DirectoryFilters({
   onChange,
   searchLabel,
   searchPlaceholder,
+  allLabel,
 }: DirectoryFiltersProps): JSX.Element {
   const [q, setQ] = useState(state.q);
 
@@ -54,7 +56,7 @@ export function DirectoryFilters({
             value={state.area}
             onChange={(event) => onChange({ area: event.target.value })}
           >
-            <option value="">Toda a cadeia</option>
+            <option value="">Todas</option>
             {VALUE_CHAIN_AREAS.map((area) => (
               <option key={area.code} value={area.code}>
                 {area.label}
@@ -79,7 +81,15 @@ export function DirectoryFilters({
           </select>
         </div>
       </form>
-      <div className="area-chips" aria-label="Atalhos por área">
+      <div className="area-chips" role="group" aria-label="Atalhos por área">
+        <button
+          type="button"
+          className="chip chip-toggle"
+          aria-pressed={!state.q && !state.area && !state.uf}
+          onClick={() => onChange({ q: "", area: "", uf: "" })}
+        >
+          {allLabel}
+        </button>
         {VALUE_CHAIN_AREAS.map((area) => (
           <button
             key={area.code}

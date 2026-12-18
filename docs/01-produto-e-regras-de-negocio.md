@@ -15,13 +15,34 @@ pública, mas os dados de contato da empresa só são revelados ao trabalhador d
 ele compra créditos via Pix e desbloqueia aquela vaga específica. É esse desbloqueio que
 sustenta financeiramente a plataforma.
 
+### 1.1 Vocabulário e mudanças de dezembro de 2026
+
+O restante deste documento é a especificação original do MVP. Onde ele conflitar com os
+itens abaixo, valem os itens abaixo:
+
+- **Oportunidade** é o nome usado na interface no lugar de "vaga". Tem um tipo: vaga
+  (`JOB`), serviço (`SERVICE`) ou parceria (`PARTNERSHIP`). Só a vaga exige faixa
+  salarial; nas outras, sem valor aparece "Valor a combinar".
+- **Profissional** é o nome usado na interface no lugar de "trabalhador" (no código,
+  segue `WORKER`).
+- **Profissionais também publicam** oportunidades, com o mesmo fluxo das empresas:
+  rascunho, moderação, publicação anônima e contato só após o desbloqueio. A listagem
+  pública diz se quem publicou é empresa ou profissional, e nada mais.
+- Só profissionais desbloqueiam, porque só eles têm carteira de créditos. Ninguém
+  desbloqueia a própria oportunidade: quem publicou já vê o contato.
+- **Áreas de atuação:** cada perfil marca uma ou mais. "Outros" (em áreas e em segmentos)
+  exige escrever qual é.
+- **Login único:** e-mail e senha, sem escolher o tipo de conta. A tela só pergunta em
+  qual conta entrar quando a mesma senha serve para uma de profissional e uma de empresa.
+- **Ainda não existe** recuperação de senha: falta um provedor de e-mail.
+
 ## 2. Personas
 
-| Persona | Descrição | Objetivo principal |
-|---|---|---|
-| **Empresa** | Pessoa jurídica do setor metalúrgico/estruturas metálicas | Publicar vagas e encontrar mão de obra qualificada rapidamente |
-| **Trabalhador** | Profissional autônomo ou CLT em busca de oportunidades | Encontrar vagas compatíveis e conseguir contato direto com a empresa |
-| **Admin (moderador da plataforma)** | Time interno do Eteron Hub | Garantir qualidade/legitimidade das vagas publicadas e operação financeira saudável |
+| Persona                             | Descrição                                                 | Objetivo principal                                                                  |
+| ----------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Empresa**                         | Pessoa jurídica do setor metalúrgico/estruturas metálicas | Publicar vagas e encontrar mão de obra qualificada rapidamente                      |
+| **Trabalhador**                     | Profissional autônomo ou CLT em busca de oportunidades    | Encontrar vagas compatíveis e conseguir contato direto com a empresa                |
+| **Admin (moderador da plataforma)** | Time interno do Eteron Hub                                | Garantir qualidade/legitimidade das vagas publicadas e operação financeira saudável |
 
 ## 3. Fluxo Principal (Ponta a Ponta)
 
@@ -74,6 +95,7 @@ Admin analisa a vaga
 ## 4. Regras de Negócio
 
 ### 4.1 Cadastro e Autenticação
+
 - RN-01: Existem três tipos de conta: `COMPANY`, `WORKER`, `ADMIN`. Cada uma tem seu
   próprio fluxo de cadastro/login.
 - RN-02: Cadastro de empresa exige CNPJ válido (validação de dígito verificador) e
@@ -84,6 +106,7 @@ Admin analisa a vaga
   extensão futura para login social, mas não é MVP.
 
 ### 4.2 Vagas (Job Postings)
+
 - RN-06: Toda vaga criada por uma empresa nasce no status `DRAFT` e **não é visível**
   para trabalhadores.
 - RN-07: Ao ser enviada para publicação, a vaga muda para `PENDING_MODERATION` e entra
@@ -107,6 +130,7 @@ Admin analisa a vaga
   auditoria com admin responsável, motivo e timestamp — não é destrutiva/editável.
 
 ### 4.3 Créditos e Pagamento (Pix)
+
 - RN-15: Trabalhadores compram **pacotes de créditos** pré-definidos (ex.: 5, 10, 25
   créditos), cada um com preço em R$ configurado pelo admin.
 - RN-16: A compra gera uma cobrança Pix (via API do Banco Inter) com QR Code e "copia e
@@ -122,6 +146,7 @@ Admin analisa a vaga
   registro imutável de transação na carteira (extrato).
 
 ### 4.4 Desbloqueio de Vagas
+
 - RN-21: Cada vaga aprovada tem um **custo em créditos para desbloqueio** (valor padrão
   definido em configuração da plataforma, podendo variar por vaga/categoria no futuro).
 - RN-22: Desbloquear uma vaga debita os créditos da carteira do trabalhador e cria um
@@ -136,6 +161,7 @@ Admin analisa a vaga
   cobrar).
 
 ### 4.5 Administração
+
 - RN-26: Admin tem painel para: fila de moderação, gestão de empresas (ativar/suspender),
   gestão de pacotes de créditos e preços, extrato financeiro (Pix recebidos), métricas
   (vagas pendentes, taxa de aprovação, receita por período, taxa de conversão
@@ -144,6 +170,7 @@ Admin analisa a vaga
   motivo registrado.
 
 ## 5. Fora de Escopo do MVP (mencionar, não implementar)
+
 - Chat interno entre empresa e trabalhador
 - Avaliação/reputação de empresas e trabalhadores
 - Split de pagamento / múltiplos gateways Pix
@@ -152,6 +179,7 @@ Admin analisa a vaga
   trabalhador)
 
 ## 6. Glossário
+
 - **Vaga (Job Posting)**: oportunidade de trabalho publicada por uma empresa.
 - **Moderação**: processo de aprovação/rejeição de uma vaga pelo admin antes de ficar
   pública.

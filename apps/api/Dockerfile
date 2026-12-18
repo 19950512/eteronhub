@@ -31,6 +31,9 @@ COPY --from=build /out/package.json ./package.json
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/prisma ./prisma
 COPY --from=build /repo/apps/api/dist ./dist
+# why: um volume novo herda o dono da pasta da imagem; sem isso ele nasce do root e
+# o usuário node não consegue gravar as fotos.
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

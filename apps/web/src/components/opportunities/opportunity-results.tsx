@@ -3,37 +3,43 @@
 import { SearchX } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiRequestError } from "../../lib/api/client";
-import { JobPostingPublicView, listPublicJobPostings } from "../../lib/api/job-postings";
+import {
+  JobPostingPublicView,
+  listPublicJobPostings,
+  OpportunityKind,
+} from "../../lib/api/job-postings";
 import { Alert } from "../ui/alert";
 import { EmptyState } from "../ui/empty-state";
-import { JobCard, JobCardSkeleton } from "./job-card";
+import { OpportunityCard, OpportunityCardSkeleton } from "./opportunity-card";
 
-interface JobResultsProps {
+interface OpportunityResultsProps {
   location?: string;
+  kind?: OpportunityKind;
   limit?: number;
   emptyAction?: ReactNode;
   onLoaded?: (count: number) => void;
 }
 
-export function JobResults({
+export function OpportunityResults({
   location,
+  kind,
   limit,
   emptyAction,
   onLoaded,
-}: JobResultsProps): JSX.Element {
-  const [jobPostings, setJobPostings] = useState<JobPostingPublicView[] | null>(null);
+}: OpportunityResultsProps): JSX.Element {
+  const [opportunities, setOpportunities] = useState<JobPostingPublicView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setError(null);
-    setJobPostings(null);
+    setOpportunities(null);
     // why: debounce evita uma requisição por tecla digitada no filtro.
     const timer = setTimeout(() => {
-      listPublicJobPostings(location || undefined)
+      listPublicJobPostings({ location, kind })
         .then((result) => {
           if (cancelled) return;
-          setJobPostings(result);
+          setOpportunities(result);
           onLoaded?.(result.length);
         })
         .catch((err: unknown) => {
@@ -41,7 +47,7 @@ export function JobResults({
             setError(
               err instanceof ApiRequestError
                 ? err.message
-                : "Não foi possível carregar as vagas",
+                : "Confira sua conexão e tente de novo.",
             );
           }
         });
@@ -50,48 +56,48 @@ export function JobResults({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [location, onLoaded]);
+  }, [location, kind, onLoaded]);
 
   if (error) {
     return (
-      <Alert tone="error" title="Não deu para carregar as vagas">
+      <Alert tone="error" title="Não deu para carregar as oportunidades">
         {error}
       </Alert>
     );
   }
 
-  if (jobPostings === null) {
+  if (opportunities === null) {
     return (
-      <div className="job-list" role="status" aria-label="Carregando vagas">
+      <div className="job-list" role="status" aria-label="Carregando oportunidades">
         {Array.from({ length: limit ? Math.min(limit, 3) : 6 }, (_, index) => (
-          <JobCardSkeleton key={index} />
+          <OpportunityCardSkeleton key={index} />
         ))}
       </div>
     );
   }
 
-  if (jobPostings.length === 0) {
+  if (opportunities.length === 0) {
     return (
       <EmptyState
         icon={SearchX}
-        title="Nenhuma vaga encontrada"
+        title="Nenhuma oportunidade encontrada"
         description={
-          location
-            ? `Não há vagas abertas em “${location}” agora. Tente outra cidade ou região.`
-            : "Ainda não há vagas publicadas. Volte em breve para conferir novas oportunidades."
+          location || kind
+            ? "Não há oportunidades abertas com esses filtros agora. Tente outra cidade ou outro tipo."
+            : "Ainda não há oportunidades publicadas. Volte em breve ou divulgue a sua."
         }
         action={emptyAction}
       />
     );
   }
 
-  const visible = limit ? jobPostings.slice(0, limit) : jobPostings;
+  const visible = limit ? opportunities.slice(0, limit) : opportunities;
 
   return (
     <ul className="job-list">
-      {visible.map((jobPosting) => (
-        <li key={jobPosting.id}>
-          <JobCard jobPosting={jobPosting} />
+      {visible.map((opportunity) => (
+        <li key={opportunity.id}>
+          <OpportunityCard opportunity={opportunity} />
         </li>
       ))}
     </ul>

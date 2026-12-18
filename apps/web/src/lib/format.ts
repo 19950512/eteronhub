@@ -40,7 +40,8 @@ export function statusBadgeClass(status: string): string {
   return STATUS_BADGE_CLASS[status] ?? "badge-neutral";
 }
 
-export function formatSalaryRange(range: { min: number; max: number }): string {
+export function formatSalaryRange(range: { min: number; max: number } | null): string {
+  if (!range) return "Valor a combinar";
   if (range.min === range.max) return formatBRL(range.min);
   return `${formatBRL(range.min)} – ${formatBRL(range.max)}`;
 }

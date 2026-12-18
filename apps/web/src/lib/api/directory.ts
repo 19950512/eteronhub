@@ -18,11 +18,13 @@ export interface PublicProfessional {
   id: string;
   name: string;
   headline: string;
-  area: string;
+  areas: string[];
+  areaOther: string | null;
   city: string;
   state: string;
   bio: string | null;
   segments: string[];
+  segmentOther: string | null;
   softwares: { name: string; version: string | null }[];
   memberSince: string;
 }
@@ -31,7 +33,8 @@ export interface PublicCompany {
   id: string;
   name: string;
   sector: string | null;
-  area: string;
+  areas: string[];
+  areaOther: string | null;
   city: string;
   state: string;
   description: string;

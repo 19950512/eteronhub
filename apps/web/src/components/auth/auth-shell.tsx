@@ -5,8 +5,9 @@ import type { MarketImage } from "../../assets/images";
 interface AuthShellProps {
   image: MarketImage;
   headline: string;
-  description: string;
+  description: string | string[];
   highlights?: string[];
+  closing?: string;
   children: ReactNode;
 }
 
@@ -15,8 +16,10 @@ export function AuthShell({
   headline,
   description,
   highlights = [],
+  closing,
   children,
 }: AuthShellProps): JSX.Element {
+  const paragraphs = Array.isArray(description) ? description : [description];
   return (
     <div className="auth-shell">
       <div className="auth-media">
@@ -29,15 +32,21 @@ export function AuthShell({
           placeholder="blur"
         />
         <div className="auth-media-text">
+          <span className="hub-eyebrow">Conexões que constroem</span>
           <h2>{headline}</h2>
-          <p>{description}</p>
-          {highlights.length > 0 && (
-            <ul className="auth-points">
-              {highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-          )}
+          <div className="auth-media-details">
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {highlights.length > 0 && (
+              <ul className="auth-points">
+                {highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            )}
+            {closing && <p className="auth-closing">{closing}</p>}
+          </div>
         </div>
       </div>
       <div className="auth-panel">

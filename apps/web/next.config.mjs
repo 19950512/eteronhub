@@ -9,6 +9,22 @@ const standalone = process.env.NEXT_OUTPUT === "standalone";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // why: links antigos já compartilhados (WhatsApp, buscadores, PWA instalado)
+  // continuam abrindo depois da troca de "vagas" e "trabalhador".
+  async redirects() {
+    const moved = [
+      ["/vagas", "/oportunidades"],
+      ["/vagas/:id", "/oportunidades/:id"],
+      ["/empresa/vagas/nova", "/empresa/oportunidades/nova"],
+      ["/empresa/vagas/:id/editar", "/empresa/oportunidades/:id/editar"],
+      ["/cadastro/trabalhador", "/cadastro/profissional"],
+    ];
+    return moved.map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

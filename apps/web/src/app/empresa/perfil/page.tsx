@@ -6,7 +6,7 @@ import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
 import { PrivacyPanel } from "../../../components/legal/privacy-panel";
 import {
-  AreaSelect,
+  AreaPicker,
   PublicProfileToggle,
 } from "../../../components/profile/public-profile-fields";
 import { PageHeader } from "../../../components/ui/page-header";
@@ -35,7 +35,8 @@ interface FormState {
   website: string;
   description: string;
   services: string;
-  area: string;
+  areas: string[];
+  areaOther: string;
   publicProfile: boolean;
 }
 
@@ -58,7 +59,8 @@ function toFormState(profile: CompanyProfile): FormState {
     website: profile.website ?? "",
     description: profile.description ?? "",
     services: profile.services.join("\n"),
-    area: profile.area ?? "",
+    areas: profile.areas,
+    areaOther: profile.areaOther ?? "",
     publicProfile: profile.publicProfile,
   };
 }
@@ -91,7 +93,8 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
         website: form.website.trim() || null,
         description: form.description.trim() || null,
         services: parseServices(form.services),
-        area: form.area || null,
+        areas: form.areas,
+        areaOther: form.areaOther.trim() || null,
         publicProfile: form.publicProfile,
       });
       setForm(toFormState(updated));
@@ -110,7 +113,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
         <Field
           id="nomeFantasia"
           label="Nome fantasia"
-          hint="É o nome que o trabalhador vê depois de desbloquear uma vaga. Sem ele, usamos a razão social."
+          hint="É o nome que aparece no perfil público e para quem desbloqueia uma oportunidade. Sem ele, usamos a razão social."
           optional
         >
           <input
@@ -139,7 +142,14 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
 
       <fieldset className="fieldset">
         <legend className="fieldset-legend">Apresentação ao setor</legend>
-        <AreaSelect value={form.area} onChange={(value) => update("area", value)} />
+        <AreaPicker
+          areas={form.areas}
+          areaOther={form.areaOther}
+          onChange={(next) => {
+            setForm((current) => ({ ...current, ...next }));
+            setSaved(false);
+          }}
+        />
         <Field
           id="description"
           label="Sobre a empresa"
@@ -205,7 +215,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
         <legend className="fieldset-legend">Contato da empresa</legend>
         <p className="hint">
           O contato nunca aparece no diretório: quem quiser falar com a empresa
-          desbloqueia uma vaga.
+          desbloqueia uma oportunidade.
         </p>
         <Field
           id="whatsapp"
@@ -244,10 +254,13 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }): JSX.Eleme
         publicHref={profile.publicProfile ? `/empresas/${profile.id}` : null}
       />
       {form.publicProfile &&
-        (!form.area || !form.city.trim() || !form.state || !form.description.trim()) && (
+        (form.areas.length === 0 ||
+          !form.city.trim() ||
+          !form.state ||
+          !form.description.trim()) && (
           <Alert tone="info">
-            Para aparecer no diretório, preencha área, cidade, UF e a apresentação da
-            empresa.
+            Para aparecer no diretório, preencha ao menos uma área, cidade, UF e a
+            apresentação da empresa.
           </Alert>
         )}
 
@@ -279,7 +292,7 @@ function CompanyProfilePage(): JSX.Element {
       <PageHeader
         eyebrow="Área da empresa"
         title="Perfil da empresa"
-        description="Estes dados não aparecem na listagem de vagas: sua empresa continua anônima. O contato que o trabalhador recebe é o informado em cada vaga."
+        description="Apresente a empresa ao setor. Na lista de oportunidades ela continua anônima: o contato que a pessoa recebe ao desbloquear é o informado em cada oportunidade."
       />
 
       {error && <Alert tone="error">{error}</Alert>}

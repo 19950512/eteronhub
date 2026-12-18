@@ -157,7 +157,7 @@ describe("UpdateCompanyProfileUseCase", () => {
     ).execute(company.id, {
       city: "Joinville",
       state: "SC",
-      area: "FABRICACAO",
+      areas: ["FABRICACAO"],
       description: "  Fabricamos estruturas metálicas para galpões e mezaninos.  ",
       services: [" Galpões ", "galpões", "Mezaninos", "  "],
       publicProfile: true,
@@ -166,7 +166,7 @@ describe("UpdateCompanyProfileUseCase", () => {
     expect(view).toMatchObject({
       description: "Fabricamos estruturas metálicas para galpões e mezaninos.",
       services: ["Galpões", "Mezaninos"],
-      area: "FABRICACAO",
+      areas: ["FABRICACAO"],
       publicProfile: true,
     });
   });
@@ -176,9 +176,30 @@ describe("UpdateCompanyProfileUseCase", () => {
     await expect(
       new UpdateCompanyProfileUseCase(new SingleCompanyRepository(company)).execute(
         company.id,
-        { city: "Joinville", state: "SC", area: "FABRICACAO", publicProfile: true },
+        { city: "Joinville", state: "SC", areas: ["FABRICACAO"], publicProfile: true },
       ),
     ).rejects.toThrow(InvalidCompanyProfileError);
+  });
+
+  it("aceita várias áreas e guarda a área escrita em Outros", async () => {
+    const company = newCompany();
+    const useCase = new UpdateCompanyProfileUseCase(new SingleCompanyRepository(company));
+
+    expect(
+      await useCase.execute(company.id, {
+        areas: ["FABRICACAO", "MONTAGEM", "FABRICACAO", "OUTROS"],
+        areaOther: "  Corte  a laser ",
+      }),
+    ).toMatchObject({
+      areas: ["FABRICACAO", "MONTAGEM", "OUTROS"],
+      areaOther: "Corte a laser",
+    });
+    expect(
+      await useCase.execute(company.id, {
+        areas: ["FABRICACAO"],
+        areaOther: "Corte a laser",
+      }),
+    ).toMatchObject({ areas: ["FABRICACAO"], areaOther: null });
   });
 
   it("rejeita mais de 20 produtos ou serviços", async () => {

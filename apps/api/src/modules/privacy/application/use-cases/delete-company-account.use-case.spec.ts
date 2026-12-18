@@ -7,7 +7,7 @@ import {
   Company,
   CompanyAccountDeletedError,
 } from "../../../company/domain/company.entity";
-import { JobPostingRepository } from "../../../job-posting/application/ports/job-posting-repository.port";
+import { InMemoryJobPostingRepository } from "../../../job-posting/testing/in-memory-job-posting.repository";
 import { ContactInfo } from "../../../job-posting/domain/contact-info.vo";
 import { JobPosting } from "../../../job-posting/domain/job-posting.entity";
 import { SalaryRange } from "../../../job-posting/domain/salary-range.vo";
@@ -46,36 +46,6 @@ class InMemoryCompanyRepository implements CompanyRepository {
   }
 }
 
-class InMemoryJobPostingRepository implements JobPostingRepository {
-  readonly jobPostings = new Map<string, JobPosting>();
-  saves = 0;
-
-  async save(jobPosting: JobPosting): Promise<void> {
-    this.saves += 1;
-    this.jobPostings.set(jobPosting.id, jobPosting);
-  }
-
-  async findById(id: string): Promise<JobPosting | null> {
-    return this.jobPostings.get(id) ?? null;
-  }
-
-  async findByCompany(companyId: string): Promise<JobPosting[]> {
-    return [...this.jobPostings.values()].filter((job) => job.companyId === companyId);
-  }
-
-  async findPublished(): Promise<JobPosting[]> {
-    return [...this.jobPostings.values()].filter((job) => job.status === "PUBLISHED");
-  }
-
-  async findPendingModeration(): Promise<JobPosting[]> {
-    return [];
-  }
-
-  async findExpiredPublished(): Promise<JobPosting[]> {
-    return [];
-  }
-}
-
 class FakePasswordHasher implements PasswordHasher {
   async hash(plainText: string): Promise<string> {
     return `hashed:${plainText}`;
@@ -87,16 +57,19 @@ class FakePasswordHasher implements PasswordHasher {
 }
 
 function jobFor(companyId: string): JobPosting {
-  return JobPosting.create({
-    companyId,
-    title: "Soldador MIG",
-    description: "Galpão em Betim",
-    requirements: "Experiência com MIG",
-    salaryRange: SalaryRange.create(300000, 450000),
-    location: "Betim, MG",
-    contactInfo: ContactInfo.create({ email: "rh@empresa.com" }),
-    unlockCost: CreditAmount.of(10),
-  });
+  return JobPosting.create(
+    { role: "COMPANY", id: companyId },
+    {
+      kind: "JOB",
+      title: "Soldador MIG",
+      description: "Galpão em Betim",
+      requirements: "Experiência com MIG",
+      salaryRange: SalaryRange.create(300000, 450000),
+      location: "Betim, MG",
+      contactInfo: ContactInfo.create({ email: "rh@empresa.com" }),
+      unlockCost: CreditAmount.of(10),
+    },
+  );
 }
 
 describe("DeleteCompanyAccountUseCase", () => {

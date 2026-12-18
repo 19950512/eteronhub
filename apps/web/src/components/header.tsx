@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useAuth } from "../lib/auth/auth-context";
 import { Logo } from "./brand/logo";
-import { isActive, navItemsFor } from "./layout/nav-items";
+import { isActive, navItemsFor, quickNavItemsFor } from "./layout/nav-items";
 
 export function Header(): JSX.Element {
   const { payload, logout } = useAuth();
@@ -14,9 +14,9 @@ export function Header(): JSX.Element {
   const pathname = usePathname();
   const drawerRef = useRef<HTMLDialogElement>(null);
   const items = navItemsFor(payload?.role);
-  const desktopItems = payload
-    ? items
-    : items.filter((item) => item.href !== "/" && item.href !== "/login");
+  const desktopItems = quickNavItemsFor(payload?.role).filter(
+    (item) => item.href !== "/",
+  );
 
   useEffect(() => {
     drawerRef.current?.close();
@@ -31,7 +31,7 @@ export function Header(): JSX.Element {
   return (
     <header className="header">
       <div className="container header-inner">
-        <Link href="/" className="header-brand" aria-label="Eteron Hub — página inicial">
+        <Link href="/" className="header-brand" aria-label="EteronHub — página inicial">
           <Logo />
         </Link>
 
@@ -70,7 +70,7 @@ export function Header(): JSX.Element {
           )}
           <button
             type="button"
-            className="icon-btn header-menu-button"
+            className={`icon-btn ${payload ? "" : "header-menu-button"}`}
             aria-label="Abrir menu"
             aria-haspopup="dialog"
             onClick={() => drawerRef.current?.showModal()}
@@ -127,7 +127,7 @@ export function Header(): JSX.Element {
               </button>
             ) : (
               <>
-                <Link href="/cadastro/trabalhador" className="btn btn-primary btn-block">
+                <Link href="/cadastro/profissional" className="btn btn-primary btn-block">
                   <UserRoundPlus aria-hidden="true" />
                   Criar perfil profissional
                 </Link>

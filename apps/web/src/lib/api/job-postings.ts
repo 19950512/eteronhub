@@ -1,13 +1,26 @@
 import { apiFetch } from "./client";
+import { toQueryString } from "./directory";
 
-export type JobPostingStatus = "DRAFT" | "IN_MODERATION" | "PUBLISHED" | "REJECTED" | "CLOSED" | "EXPIRED";
+export type JobPostingStatus =
+  "DRAFT" | "IN_MODERATION" | "PUBLISHED" | "REJECTED" | "CLOSED" | "EXPIRED";
+
+export type OpportunityKind = "JOB" | "SERVICE" | "PARTNERSHIP";
+export type OpportunityPublisher = "COMPANY" | "WORKER";
+
+export interface JobPostingContact {
+  email: string | null;
+  phone: string | null;
+  applicationUrl: string | null;
+}
 
 export interface JobPostingPublicView {
   id: string;
+  kind: OpportunityKind;
+  publishedBy: OpportunityPublisher;
   title: string;
   description: string;
   requirements: string;
-  salaryRangeCents: { min: number; max: number };
+  salaryRangeCents: { min: number; max: number } | null;
   location: string;
   unlockCost: number;
   publishedAt: string | null;
@@ -15,24 +28,26 @@ export interface JobPostingPublicView {
 }
 
 export interface JobPostingInternalView extends JobPostingPublicView {
-  companyId: string;
+  ownerId: string;
   status: JobPostingStatus;
-  contactInfo: { email: string | null; phone: string | null; applicationUrl: string | null };
+  contactInfo: JobPostingContact;
   rejectionReason: string | null;
   createdAt: string;
 }
 
 export interface JobPostingUnlockedView extends JobPostingPublicView {
-  companyName: string;
-  contactInfo: { email: string | null; phone: string | null; applicationUrl: string | null };
+  publisherName: string;
+  isOwner: boolean;
+  contactInfo: JobPostingContact;
 }
 
 export interface JobPostingFormInput {
+  kind: OpportunityKind;
   title: string;
   description: string;
   requirements: string;
-  salaryMinCents: number;
-  salaryMaxCents: number;
+  salaryMinCents: number | null;
+  salaryMaxCents: number | null;
   location: string;
   contactEmail?: string;
   contactPhone?: string;
@@ -40,34 +55,47 @@ export interface JobPostingFormInput {
   unlockCost: number;
 }
 
-export function listPublicJobPostings(location?: string): Promise<JobPostingPublicView[]> {
-  const query = location ? `?location=${encodeURIComponent(location)}` : "";
-  return apiFetch(`/job-postings${query}`);
+export interface PublicJobPostingQuery {
+  location?: string;
+  kind?: OpportunityKind;
+}
+
+export function listPublicJobPostings(
+  query: PublicJobPostingQuery = {},
+): Promise<JobPostingPublicView[]> {
+  return apiFetch(`/job-postings${toQueryString(query)}`);
 }
 
 export function getJobPostingDetails(
   id: string,
   token?: string,
 ): Promise<JobPostingPublicView | JobPostingUnlockedView> {
-  return apiFetch(`/job-postings/${id}`, { token });
+  return apiFetch(`/job-postings/${encodeURIComponent(id)}`, { token });
 }
 
-export function listCompanyJobPostings(token: string): Promise<JobPostingInternalView[]> {
-  return apiFetch("/companies/me/job-postings", { token });
+export function listOwnJobPostings(token: string): Promise<JobPostingInternalView[]> {
+  return apiFetch("/me/job-postings", { token });
 }
 
-export function createJobPosting(token: string, input: JobPostingFormInput): Promise<{ id: string }> {
-  return apiFetch("/companies/me/job-postings", { method: "POST", token, body: input });
+export function createJobPosting(
+  token: string,
+  input: JobPostingFormInput,
+): Promise<{ id: string }> {
+  return apiFetch("/me/job-postings", { method: "POST", token, body: input });
 }
 
-export function updateJobPostingDraft(token: string, id: string, input: JobPostingFormInput): Promise<void> {
-  return apiFetch(`/companies/me/job-postings/${id}`, { method: "PATCH", token, body: input });
+export function updateJobPostingDraft(
+  token: string,
+  id: string,
+  input: JobPostingFormInput,
+): Promise<void> {
+  return apiFetch(`/me/job-postings/${id}`, { method: "PATCH", token, body: input });
 }
 
 export function submitJobPostingForModeration(token: string, id: string): Promise<void> {
-  return apiFetch(`/companies/me/job-postings/${id}/submit`, { method: "POST", token });
+  return apiFetch(`/me/job-postings/${id}/submit`, { method: "POST", token });
 }
 
 export function closeJobPosting(token: string, id: string): Promise<void> {
-  return apiFetch(`/companies/me/job-postings/${id}/close`, { method: "POST", token });
+  return apiFetch(`/me/job-postings/${id}/close`, { method: "POST", token });
 }

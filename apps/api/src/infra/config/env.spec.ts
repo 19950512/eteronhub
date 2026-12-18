@@ -127,6 +127,39 @@ describe("loadObjectStorageConfig", () => {
     expect(loadObjectStorageConfig(PRODUCTION_BASE)).toEqual({ kind: "unavailable" });
   });
 
+  it("em produção usa o disco só com pasta e URL pública declaradas", () => {
+    expect(
+      loadObjectStorageConfig({
+        ...PRODUCTION_BASE,
+        LOCAL_UPLOADS_DIR: "/data/uploads",
+        API_PUBLIC_URL: "https://eteronhub.com.br/api/",
+      }),
+    ).toEqual({
+      kind: "local",
+      root: "/data/uploads",
+      publicBaseUrl: "https://eteronhub.com.br/api",
+    });
+  });
+
+  it.each([
+    { LOCAL_UPLOADS_DIR: "/data/uploads" },
+    { API_PUBLIC_URL: "https://eteronhub.com.br/api" },
+    { LOCAL_UPLOADS_DIR: "/data/uploads", API_PUBLIC_URL: "http://localhost:3000" },
+  ])("em produção recusa disco configurado pela metade ou sem https: %j", (vars) => {
+    expect(problemsOf(() => loadEnv({ ...PRODUCTION_BASE, ...vars }))).toHaveLength(1);
+  });
+
+  it("prefere o R2/S3 ao disco quando os dois estão configurados", () => {
+    expect(
+      loadObjectStorageConfig({
+        ...PRODUCTION_BASE,
+        ...R2,
+        LOCAL_UPLOADS_DIR: "/data/uploads",
+        API_PUBLIC_URL: "https://eteronhub.com.br/api",
+      }).kind,
+    ).toBe("s3");
+  });
+
   it("em desenvolvimento sem chaves, usa a pasta local", () => {
     expect(loadObjectStorageConfig({ PORT: "3000" })).toEqual({
       kind: "local",

@@ -14,25 +14,26 @@ enum CompanyStatus {
 }
 
 model Company {
-  id            String          @id @default(uuid())
-  cnpj          String          @unique
+  id            String           @id @default(uuid())
+  cnpj          String           @unique
   razaoSocial   String
   nomeFantasia  String?
-  email         String          @unique
+  email         String           @unique
   passwordHash  String
-  status        CompanyStatus   @default(ACTIVE)
+  status        CompanyStatus    @default(ACTIVE)
   sector        CompanySector?
   city          String?
   state         String?
   whatsapp      String?
   website       String?
   description   String?
-  services      String[]        @default([])
-  area          ValueChainArea?
+  services      String[]         @default([])
+  areas         ValueChainArea[] @default([])
+  areaOther     String?
   // invariant: começa desligado — o perfil só entra no diretório público
   // depois que a própria empresa liga a opção (LGPD, consentimento).
-  publicProfile Boolean         @default(false)
-  createdAt     DateTime        @default(now())
+  publicProfile Boolean          @default(false)
+  createdAt     DateTime         @default(now())
   deletedAt     DateTime?
 
   @@index([publicProfile, status])
@@ -46,6 +47,13 @@ enum ValueChainArea {
   MONTAGEM
   FORNECEDORES
   TECNOLOGIA
+  GESTAO_OBRAS
+  INSPECAO_QUALIDADE
+  PINTURA_GALVANIZACAO
+  TRANSPORTE_ICAMENTO
+  COMERCIAL
+  CONSULTORIA_ENSINO
+  OUTROS
 }
 
 enum CompanySector {
@@ -68,26 +76,28 @@ enum WorkerStatus {
 }
 
 model Worker {
-  id            String          @id @default(uuid())
-  cpf           String          @unique
+  id            String           @id @default(uuid())
+  cpf           String           @unique
   nome          String
-  email         String          @unique
+  email         String           @unique
   passwordHash  String
-  status        WorkerStatus    @default(ACTIVE)
+  status        WorkerStatus     @default(ACTIVE)
   phone         String?
   bio           String?
-  segments      WorkerSegment[] @default([])
+  segments      WorkerSegment[]  @default([])
+  segmentOther  String?
   // why: lista curta (máx. 20) sempre lida e gravada junto do perfil, sem
-  // consulta por software — JSON evita uma tabela só para isso.
-  softwares     Json            @default("[]")
+  // consulta por sistema — JSON evita uma tabela só para isso.
+  softwares     Json             @default("[]")
   headline      String?
-  area          ValueChainArea?
+  areas         ValueChainArea[] @default([])
+  areaOther     String?
   city          String?
   state         String?
   // invariant: começa desligado — o perfil só entra no diretório público
-  // depois que o próprio trabalhador liga a opção (LGPD, consentimento).
-  publicProfile Boolean         @default(false)
-  createdAt     DateTime        @default(now())
+  // depois que o próprio profissional liga a opção (LGPD, consentimento).
+  publicProfile Boolean          @default(false)
+  createdAt     DateTime         @default(now())
   deletedAt     DateTime?
 
   @@index([publicProfile, status])
@@ -109,6 +119,20 @@ enum WorkerSegment {
   CALDEIRARIA
   MONTAGEM_INDUSTRIAL
   MANUTENCAO_INDUSTRIAL
+  EDIFICIOS_ANDARES_MULTIPLOS
+  LIGHT_STEEL_FRAME
+  PASSARELAS
+  ESTRUTURAS_ESPACIAIS
+  FACHADAS_ESQUADRIAS
+  SILOS_TANQUES
+  PIPE_RACKS
+  PONTES_ROLANTES
+  ENERGIA_SOLAR
+  AGRONEGOCIO
+  MINERACAO_SIDERURGIA
+  NAVAL_OFFSHORE
+  EVENTOS_TEMPORARIAS
+  REFORCO_ESTRUTURAL
   OUTRO
 }
 
@@ -146,29 +170,44 @@ enum JobPostingStatus {
   EXPIRED
 }
 
-// companyId não é uma relação Prisma (@relation) de propósito: cada agregado
-// (Company, JobPosting) é dono da própria tabela e os módulos só se referenciam
-// por id, sem joins do ORM entre bounded contexts — ver docs/02-modelo-de-dominio.md.
+enum JobPostingOwnerRole {
+  COMPANY
+  WORKER
+}
+
+enum OpportunityKind {
+  JOB
+  SERVICE
+  PARTNERSHIP
+}
+
+// why: ownerId não é uma relação Prisma (@relation) de propósito: quem publica
+// pode ser Company ou Worker, cada agregado é dono da própria tabela e os
+// módulos só se referenciam por id — ver docs/02-modelo-de-dominio.md.
 model JobPosting {
-  id              String           @id @default(uuid())
-  companyId       String
+  id              String              @id @default(uuid())
+  ownerRole       JobPostingOwnerRole
+  ownerId         String
+  kind            OpportunityKind     @default(JOB)
   title           String
   description     String
   requirements    String
-  salaryMinCents  Int
-  salaryMaxCents  Int
+  // invariant: os dois preenchidos ou os dois nulos ("a combinar"); vaga de
+  // emprego (kind = JOB) sempre tem faixa — regra em JobPosting (domínio).
+  salaryMinCents  Int?
+  salaryMaxCents  Int?
   location        String
   contactEmail    String?
   contactPhone    String?
   contactUrl      String?
   unlockCost      Int
-  status          JobPostingStatus @default(DRAFT)
+  status          JobPostingStatus    @default(DRAFT)
   rejectionReason String?
   publishedAt     DateTime?
   expiresAt       DateTime?
-  createdAt       DateTime         @default(now())
+  createdAt       DateTime            @default(now())
 
-  @@index([companyId])
+  @@index([ownerRole, ownerId])
   @@index([status])
 }
 
@@ -269,7 +308,7 @@ enum ProjectStatus {
   REMOVED
 }
 
-// why: ownerId não é @relation pelo mesmo motivo de JobPosting.companyId: o dono
+// why: ownerId não é @relation pelo mesmo motivo de JobPosting.ownerId: o dono
 // pode ser Worker ou Company, e cada agregado é dono da própria tabela.
 model Project {
   id            String           @id @default(uuid())

@@ -1,9 +1,9 @@
-# Eteron Hub
+# EteronHub
 
-Marketplace B2B do setor de metalurgia e estruturas metálicas: conecta empresas a
-trabalhadores/prestadores de serviço. Vagas passam por moderação e são publicadas de
-forma anônima; trabalhadores compram créditos via Pix para desbloquear os dados de
-contato da empresa.
+Marketplace B2B do setor de metalurgia e estruturas metálicas: conecta empresas e
+profissionais. Os dois publicam oportunidades (vagas, serviços e parcerias), que passam
+por moderação e aparecem de forma anônima; profissionais compram créditos via Pix para
+desbloquear os dados de contato de quem publicou.
 
 ## Documentação
 

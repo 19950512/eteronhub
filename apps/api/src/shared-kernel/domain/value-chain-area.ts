@@ -2,8 +2,8 @@ import { ValidationError } from "./domain-error";
 
 export class InvalidValueChainAreaError extends ValidationError {}
 
-// invariant: espelha o enum ValueChainArea do Prisma e VALUE_CHAIN_AREA_LABELS
-// em apps/web/src/lib/profile-options.ts — os três mudam juntos.
+// invariant: espelha o enum ValueChainArea do Prisma e VALUE_CHAIN_AREAS em
+// apps/web/src/lib/profile-options.ts — os três mudam juntos.
 export const VALUE_CHAIN_AREAS = [
   "ENGENHARIA",
   "PROJETOS",
@@ -11,6 +11,13 @@ export const VALUE_CHAIN_AREAS = [
   "MONTAGEM",
   "FORNECEDORES",
   "TECNOLOGIA",
+  "GESTAO_OBRAS",
+  "INSPECAO_QUALIDADE",
+  "PINTURA_GALVANIZACAO",
+  "TRANSPORTE_ICAMENTO",
+  "COMERCIAL",
+  "CONSULTORIA_ENSINO",
+  "OUTROS",
 ] as const;
 
 export type ValueChainArea = (typeof VALUE_CHAIN_AREAS)[number];

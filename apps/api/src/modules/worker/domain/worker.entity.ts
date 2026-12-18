@@ -11,6 +11,7 @@ import {
   deletedAccountEmail,
 } from "../../../shared-kernel/domain/deleted-account";
 import { Email } from "../../../shared-kernel/domain/email.vo";
+import { normalizeOtherOption } from "../../../shared-kernel/domain/other-option";
 import { PhoneNumber } from "../../../shared-kernel/domain/phone-number.vo";
 import { ValueChainArea } from "../../../shared-kernel/domain/value-chain-area";
 import { WorkerSegment } from "./worker-segment";
@@ -24,7 +25,7 @@ export class InvalidWorkerProfileError extends ValidationError {}
 export class WorkerAccountDeletedError extends ConflictError {}
 
 export const WORKER_BIO_MAX_LENGTH = 2000;
-export const WORKER_MAX_SEGMENTS = 10;
+export const WORKER_MAX_SEGMENTS = 15;
 export const WORKER_MAX_SOFTWARES = 20;
 export const WORKER_HEADLINE_MAX_LENGTH = 80;
 const CITY_MAX_LENGTH = 100;
@@ -39,9 +40,11 @@ export interface WorkerProps {
   phone: PhoneNumber | null;
   bio: string | null;
   segments: WorkerSegment[];
+  segmentOther: string | null;
   softwares: WorkerSoftware[];
   headline: string | null;
-  area: ValueChainArea | null;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   city: string | null;
   state: BrazilianState | null;
   publicProfile: boolean;
@@ -53,9 +56,11 @@ export interface WorkerProfileInput {
   phone: PhoneNumber | null;
   bio: string | null;
   segments: WorkerSegment[];
+  segmentOther?: string | null;
   softwares: WorkerSoftware[];
   headline?: string | null;
-  area?: ValueChainArea | null;
+  areas?: ValueChainArea[];
+  areaOther?: string | null;
   city?: string | null;
   state?: BrazilianState | null;
   publicProfile?: boolean;
@@ -69,9 +74,11 @@ export interface WorkerProfileView {
   phone: string | null;
   bio: string | null;
   segments: WorkerSegment[];
+  segmentOther: string | null;
   softwares: { name: string; version: string | null }[];
   headline: string | null;
-  area: ValueChainArea | null;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   city: string | null;
   state: string | null;
   publicProfile: boolean;
@@ -97,9 +104,11 @@ export class Worker {
       phone: null,
       bio: null,
       segments: [],
+      segmentOther: null,
       softwares: [],
       headline: null,
-      area: null,
+      areas: [],
+      areaOther: null,
       city: null,
       state: null,
       publicProfile: false,
@@ -126,9 +135,15 @@ export class Worker {
       );
     }
 
+    const segmentOther = normalizeOtherOption({
+      selected: segments.includes("OUTRO"),
+      text: input.segmentOther,
+      label: "o outro segmento de atuação",
+    });
+
     if (input.softwares.length > WORKER_MAX_SOFTWARES) {
       throw new InvalidWorkerProfileError(
-        `Informe no máximo ${WORKER_MAX_SOFTWARES} softwares`,
+        `Informe no máximo ${WORKER_MAX_SOFTWARES} sistemas`,
       );
     }
     input.softwares.forEach((software, index) => {
@@ -137,7 +152,7 @@ export class Worker {
           .slice(0, index)
           .some((previous) => previous.isSameSoftware(software))
       ) {
-        throw new InvalidWorkerProfileError(`Software repetido: ${software.name}`);
+        throw new InvalidWorkerProfileError(`Sistema repetido: ${software.name}`);
       }
     });
 
@@ -159,11 +174,16 @@ export class Worker {
       throw new InvalidWorkerProfileError("Informe a cidade e a UF juntas");
     }
 
-    const area = input.area ?? null;
+    const areas = [...new Set(input.areas ?? [])];
+    const areaOther = normalizeOtherOption({
+      selected: areas.includes("OUTROS"),
+      text: input.areaOther,
+      label: "a outra área de atuação",
+    });
     const publicProfile = input.publicProfile ?? false;
     // invariant: perfil público sem esses dados viraria um card vazio no
     // diretório — e sem cidade/UF o filtro por região não acha ninguém.
-    if (publicProfile && (!headline || !area || !city)) {
+    if (publicProfile && (!headline || areas.length === 0 || !city)) {
       throw new InvalidWorkerProfileError(
         "Para deixar o perfil público, informe especialidade, área de atuação, cidade e UF",
       );
@@ -172,9 +192,11 @@ export class Worker {
     this.props.phone = input.phone;
     this.props.bio = bio;
     this.props.segments = segments;
+    this.props.segmentOther = segmentOther;
     this.props.softwares = [...input.softwares];
     this.props.headline = headline;
-    this.props.area = area;
+    this.props.areas = areas;
+    this.props.areaOther = areaOther;
     this.props.city = city;
     this.props.state = state;
     this.props.publicProfile = publicProfile;
@@ -195,9 +217,11 @@ export class Worker {
     this.props.phone = null;
     this.props.bio = null;
     this.props.segments = [];
+    this.props.segmentOther = null;
     this.props.softwares = [];
     this.props.headline = null;
-    this.props.area = null;
+    this.props.areas = [];
+    this.props.areaOther = null;
     this.props.city = null;
     this.props.state = null;
     this.props.publicProfile = false;
@@ -208,7 +232,7 @@ export class Worker {
   suspend(): void {
     this.ensureNotDeleted();
     if (this.props.status === "SUSPENDED") {
-      throw new WorkerAlreadySuspendedError("Trabalhador já está suspenso");
+      throw new WorkerAlreadySuspendedError("Profissional já está suspenso");
     }
     this.props.status = "SUSPENDED";
   }
@@ -216,14 +240,14 @@ export class Worker {
   reactivate(): void {
     this.ensureNotDeleted();
     if (this.props.status !== "SUSPENDED") {
-      throw new WorkerNotSuspendedError("Trabalhador não está suspenso");
+      throw new WorkerNotSuspendedError("Profissional não está suspenso");
     }
     this.props.status = "ACTIVE";
   }
 
   private ensureNotDeleted(): void {
     if (this.props.status === "DELETED") {
-      throw new WorkerAccountDeletedError("Esta conta de trabalhador foi excluída");
+      throw new WorkerAccountDeletedError("Esta conta de profissional foi excluída");
     }
   }
 
@@ -236,12 +260,14 @@ export class Worker {
       phone: this.props.phone?.value ?? null,
       bio: this.props.bio,
       segments: [...this.props.segments],
+      segmentOther: this.props.segmentOther,
       softwares: this.props.softwares.map((software) => ({
         name: software.name,
         version: software.version,
       })),
       headline: this.props.headline,
-      area: this.props.area,
+      areas: [...this.props.areas],
+      areaOther: this.props.areaOther,
       city: this.props.city,
       state: this.props.state?.value ?? null,
       publicProfile: this.props.publicProfile,
@@ -285,6 +311,10 @@ export class Worker {
     return this.props.segments;
   }
 
+  get segmentOther(): string | null {
+    return this.props.segmentOther;
+  }
+
   get softwares(): readonly WorkerSoftware[] {
     return this.props.softwares;
   }
@@ -293,8 +323,12 @@ export class Worker {
     return this.props.headline;
   }
 
-  get area(): ValueChainArea | null {
-    return this.props.area;
+  get areas(): readonly ValueChainArea[] {
+    return this.props.areas;
+  }
+
+  get areaOther(): string | null {
+    return this.props.areaOther;
   }
 
   get city(): string | null {

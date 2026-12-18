@@ -12,7 +12,7 @@ export function createObjectStorage(config: ObjectStorageConfig): ObjectStorage 
       logger.log(`Fotos no bucket ${config.bucket}`);
       return new S3ObjectStorage(config);
     case "local":
-      logger.warn(`Fotos em disco local (${config.root}) — só para desenvolvimento`);
+      logger.log(`Fotos em disco local (${config.root})`);
       return new LocalDiskObjectStorage(config.root, config.publicBaseUrl);
     case "unavailable":
       logger.warn("Armazenamento de fotos não configurado: envio de fotos desativado");

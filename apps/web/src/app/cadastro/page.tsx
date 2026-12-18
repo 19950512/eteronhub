@@ -5,7 +5,7 @@ import { PageHeader } from "../../components/ui/page-header";
 
 export const metadata: Metadata = {
   title: "Faça parte",
-  description: "Crie seu perfil profissional ou o perfil da sua empresa no Eteron Hub.",
+  description: "Crie seu perfil profissional ou o perfil da sua empresa no EteronHub.",
 };
 
 export default function SignupChooserPage(): JSX.Element {
@@ -14,10 +14,10 @@ export default function SignupChooserPage(): JSX.Element {
       <PageHeader
         eyebrow="Conexões que constroem"
         title="Você também faz parte dessa estrutura."
-        description="Escolha como quer entrar no Eteron Hub."
+        description="Escolha como quer entrar no EteronHub."
       />
       <div className="grid-2">
-        <Link href="/cadastro/trabalhador" className="profile-card">
+        <Link href="/cadastro/profissional" className="profile-card">
           <span className="avatar" aria-hidden="true">
             <UserRound size={24} />
           </span>
@@ -35,7 +35,7 @@ export default function SignupChooserPage(): JSX.Element {
           <h2 className="profile-card-name">Represento uma empresa</h2>
           <p className="text-muted">
             Fabricante, montadora, fornecedor ou escritório: apresente a empresa ao setor,
-            mostre projetos e divulgue vagas.
+            mostre projetos, encontre parceiros e divulgue oportunidades.
           </p>
           <span className="ecosystem-card-cta">Cadastrar minha empresa</span>
         </Link>

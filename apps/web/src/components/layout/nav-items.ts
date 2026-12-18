@@ -3,13 +3,12 @@ import {
   Building2,
   ClipboardCheck,
   FolderOpen,
+  Handshake,
   History,
   House,
   ImageUp,
   LayoutDashboard,
   type LucideIcon,
-  Plus,
-  Search,
   UserRound,
   Users,
   Wallet,
@@ -21,52 +20,73 @@ export interface NavItem {
   label: string;
   shortLabel?: string;
   icon: LucideIcon;
+  menuOnly?: boolean;
 }
 
 type Audience = Role | "GUEST";
 
+const EXPLORE: NavItem[] = [
+  { href: "/profissionais", label: "Profissionais", icon: Users, menuOnly: true },
+  { href: "/empresas", label: "Empresas", icon: Building2, menuOnly: true },
+  { href: "/projetos", label: "Projetos do setor", icon: FolderOpen, menuOnly: true },
+];
+
+// why: `menuOnly` deixa a barra do celular e o topo com no máximo 5 destinos; o
+// resto fica no menu, que aparece em qualquer tela para quem está logado.
 export const NAV_ITEMS: Record<Audience, NavItem[]> = {
   GUEST: [
     { href: "/", label: "Início", icon: House },
     { href: "/profissionais", label: "Profissionais", icon: Users },
     { href: "/empresas", label: "Empresas", icon: Building2 },
     { href: "/projetos", label: "Projetos", icon: FolderOpen },
-    { href: "/vagas", label: "Vagas", icon: Search },
+    { href: "/oportunidades", label: "Oportunidades", icon: BriefcaseBusiness },
   ],
   WORKER: [
-    { href: "/vagas", label: "Vagas", icon: Search },
     { href: "/painel", label: "Meu painel", shortLabel: "Painel", icon: LayoutDashboard },
-    { href: "/painel/creditos", label: "Créditos", icon: Wallet },
-    {
-      href: "/painel/desbloqueios",
-      label: "Desbloqueios",
-      shortLabel: "Histórico",
-      icon: History,
-    },
+    { href: "/oportunidades", label: "Oportunidades", icon: BriefcaseBusiness },
     {
       href: "/painel/projetos",
       label: "Meus projetos",
       shortLabel: "Projetos",
       icon: ImageUp,
     },
+    { href: "/painel/creditos", label: "Créditos", icon: Wallet },
     {
       href: "/painel/perfil",
       label: "Meu perfil",
       shortLabel: "Perfil",
       icon: UserRound,
     },
+    {
+      href: "/painel/oportunidades",
+      label: "Minhas oportunidades",
+      icon: Handshake,
+      menuOnly: true,
+    },
+    {
+      href: "/painel/desbloqueios",
+      label: "Desbloqueios",
+      icon: History,
+      menuOnly: true,
+    },
+    ...EXPLORE,
   ],
   COMPANY: [
     {
       href: "/empresa",
-      label: "Minhas vagas",
-      shortLabel: "Minhas vagas",
-      icon: BriefcaseBusiness,
+      label: "Meu painel",
+      shortLabel: "Painel",
+      icon: LayoutDashboard,
     },
-    { href: "/empresa/vagas/nova", label: "Nova vaga", icon: Plus },
+    {
+      href: "/empresa/oportunidades",
+      label: "Minhas oportunidades",
+      shortLabel: "Oportunidades",
+      icon: Handshake,
+    },
     {
       href: "/empresa/projetos",
-      label: "Projetos",
+      label: "Meus projetos",
       shortLabel: "Projetos",
       icon: ImageUp,
     },
@@ -76,17 +96,28 @@ export const NAV_ITEMS: Record<Audience, NavItem[]> = {
       shortLabel: "Perfil",
       icon: Building2,
     },
+    ...EXPLORE,
+    {
+      href: "/oportunidades",
+      label: "Oportunidades do setor",
+      icon: BriefcaseBusiness,
+      menuOnly: true,
+    },
   ],
   ADMIN: [
     { href: "/admin", label: "Moderação", icon: ClipboardCheck },
     { href: "/admin/projetos", label: "Projetos", icon: FolderOpen },
     { href: "/admin/contas", label: "Contas", icon: Users },
-    { href: "/vagas", label: "Vagas", icon: Search },
+    { href: "/oportunidades", label: "Oportunidades", icon: BriefcaseBusiness },
   ],
 };
 
 export function navItemsFor(role: Role | undefined): NavItem[] {
   return NAV_ITEMS[role ?? "GUEST"];
+}
+
+export function quickNavItemsFor(role: Role | undefined): NavItem[] {
+  return navItemsFor(role).filter((item) => !item.menuOnly);
 }
 
 // why: "/painel" não pode ficar ativo em "/painel/creditos" — só rotas sem

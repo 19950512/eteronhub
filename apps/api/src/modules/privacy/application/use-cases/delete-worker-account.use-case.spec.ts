@@ -9,6 +9,11 @@ import { DeleteOwnerProjectsUseCase } from "../../../project/application/use-cas
 import { Project } from "../../../project/domain/project.entity";
 import { InMemoryProjectRepository } from "../../../project/testing/in-memory-project.repository";
 import { InMemoryObjectStorage } from "../../../../shared-kernel/testing/in-memory-object-storage";
+import { CreditAmount } from "../../../../shared-kernel/domain/credit-amount.vo";
+import { ContactInfo } from "../../../job-posting/domain/contact-info.vo";
+import { JobPosting } from "../../../job-posting/domain/job-posting.entity";
+import { InMemoryJobPostingRepository } from "../../../job-posting/testing/in-memory-job-posting.repository";
+import { JobUnlockRepository } from "../../../job-unlock/application/ports/job-unlock-repository.port";
 import { AccountNotFoundError, DeletionPasswordMismatchError } from "../errors";
 import { DeleteWorkerAccountUseCase } from "./delete-worker-account.use-case";
 
@@ -66,6 +71,33 @@ function registeredWorker(): Worker {
   return worker;
 }
 
+function unlocksOf(...jobPostingIds: string[]): JobUnlockRepository {
+  return {
+    findByWorkerAndJobPosting: async () => null,
+    findByWorker: async () => [],
+    existsForJobPosting: async (id) => jobPostingIds.includes(id),
+  };
+}
+
+function opportunityFrom(workerId: string): JobPosting {
+  const jobPosting = JobPosting.create(
+    { role: "WORKER", id: workerId },
+    {
+      kind: "SERVICE",
+      title: "Apoio em detalhamento",
+      description: "Detalhamento de galpão em Tekla",
+      requirements: "Tekla",
+      salaryRange: null,
+      location: "Limeira, SP",
+      contactInfo: ContactInfo.create({ email: "maria@exemplo.com" }),
+      unlockCost: CreditAmount.of(5),
+    },
+  );
+  jobPosting.submitForModeration();
+  jobPosting.approve(new Date("2026-11-01T00:00:00Z"), new Date("2026-12-01T00:00:00Z"));
+  return jobPosting;
+}
+
 function noProjects(): DeleteOwnerProjectsUseCase {
   return new DeleteOwnerProjectsUseCase(
     new InMemoryProjectRepository(),
@@ -82,6 +114,8 @@ describe("DeleteWorkerAccountUseCase", () => {
     await repository.save(worker);
     const useCase = new DeleteWorkerAccountUseCase(
       repository,
+      new InMemoryJobPostingRepository(),
+      unlocksOf(),
       new FakePasswordHasher(),
       noProjects(),
     );
@@ -106,6 +140,8 @@ describe("DeleteWorkerAccountUseCase", () => {
     await repository.save(worker);
     const useCase = new DeleteWorkerAccountUseCase(
       repository,
+      new InMemoryJobPostingRepository(),
+      unlocksOf(),
       new FakePasswordHasher(),
       noProjects(),
     );
@@ -119,6 +155,8 @@ describe("DeleteWorkerAccountUseCase", () => {
   it("falha para conta inexistente", async () => {
     const useCase = new DeleteWorkerAccountUseCase(
       new InMemoryWorkerRepository(),
+      new InMemoryJobPostingRepository(),
+      unlocksOf(),
       new FakePasswordHasher(),
       noProjects(),
     );
@@ -136,7 +174,7 @@ describe("DeleteWorkerAccountUseCase", () => {
       segments: [],
       softwares: [],
       headline: "Soldadora TIG",
-      area: "FABRICACAO",
+      areas: ["FABRICACAO"],
       city: "Betim",
       state: BrazilianState.create("MG"),
       publicProfile: true,
@@ -159,6 +197,8 @@ describe("DeleteWorkerAccountUseCase", () => {
     await projects.save(project);
     const useCase = new DeleteWorkerAccountUseCase(
       repository,
+      new InMemoryJobPostingRepository(),
+      unlocksOf(),
       new FakePasswordHasher(),
       new DeleteOwnerProjectsUseCase(projects, storage),
     );
@@ -171,6 +211,29 @@ describe("DeleteWorkerAccountUseCase", () => {
     expect(deleted?.headline).toBeNull();
     expect(deleted?.city).toBeNull();
     expect(deleted?.state).toBeNull();
+  });
+
+  it("apaga a oportunidade que ninguém desbloqueou e só encerra a que alguém pagou", async () => {
+    const repository = new InMemoryWorkerRepository();
+    const worker = registeredWorker();
+    await repository.save(worker);
+    const jobs = new InMemoryJobPostingRepository();
+    const paid = opportunityFrom(worker.id);
+    const unseen = opportunityFrom(worker.id);
+    const fromSomeoneElse = opportunityFrom("outra-pessoa");
+    for (const job of [paid, unseen, fromSomeoneElse]) await jobs.save(job);
+
+    await new DeleteWorkerAccountUseCase(
+      repository,
+      jobs,
+      unlocksOf(paid.id),
+      new FakePasswordHasher(),
+      noProjects(),
+    ).execute(worker.id, "senha-segura", now);
+
+    expect(await jobs.findById(unseen.id)).toBeNull();
+    expect((await jobs.findById(paid.id))?.status).toBe("CLOSED");
+    expect((await jobs.findById(fromSomeoneElse.id))?.status).toBe("PUBLISHED");
   });
 
   it("conta excluída não pode ser suspensa nem reativada pelo admin", async () => {

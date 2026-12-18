@@ -90,6 +90,7 @@ export function ProfessionalDirectory(): JSX.Element {
         onChange={update}
         searchLabel="Nome, especialidade ou cidade"
         searchPlaceholder="Ex.: calculista, montador, Joinville"
+        allLabel="Todos"
       />
       <Results
         onChange={update}
@@ -111,7 +112,7 @@ export function ProfessionalDirectory(): JSX.Element {
                 : "Crie seu perfil e seja um dos primeiros profissionais do diretório."
             }
             action={
-              <Link href="/cadastro/trabalhador" className="btn btn-primary">
+              <Link href="/cadastro/profissional" className="btn btn-primary">
                 Criar meu perfil
               </Link>
             }
@@ -137,6 +138,7 @@ export function CompanyDirectory(): JSX.Element {
         onChange={update}
         searchLabel="Nome, serviço ou cidade"
         searchPlaceholder="Ex.: galpões, distribuidora, Curitiba"
+        allLabel="Todas"
       />
       <Results
         onChange={update}
@@ -189,6 +191,7 @@ export function ProjectShowcase(): JSX.Element {
         onChange={update}
         searchLabel="Título, descrição ou cidade"
         searchPlaceholder="Ex.: cobertura, ponte, mezanino"
+        allLabel="Todos"
       />
       <Results
         onChange={update}
@@ -210,7 +213,7 @@ export function ProjectShowcase(): JSX.Element {
                 : "Profissionais e empresas com perfil público podem mostrar aqui o que construíram."
             }
             action={
-              <Link href="/cadastro/trabalhador" className="btn btn-primary">
+              <Link href="/cadastro/profissional" className="btn btn-primary">
                 Criar meu perfil
               </Link>
             }

@@ -3,26 +3,33 @@ import {
   ConflictError,
   ValidationError,
 } from "../../../shared-kernel/domain/domain-error";
-import { ContactInfo } from "./contact-info.vo";
-import { SalaryRange } from "./salary-range.vo";
 import { CreditAmount } from "../../../shared-kernel/domain/credit-amount.vo";
+import { ContactInfo } from "./contact-info.vo";
+import { JobPostingOwner, JobPostingOwnerRole } from "./job-posting-owner";
+import { OpportunityKind } from "./opportunity-kind";
+import { SalaryRange } from "./salary-range.vo";
 
 export type JobPostingStatus =
   "DRAFT" | "IN_MODERATION" | "PUBLISHED" | "REJECTED" | "CLOSED" | "EXPIRED";
 
 export class InvalidJobPostingStateError extends ConflictError {}
 export class MissingRejectionReasonError extends ValidationError {}
+export class MissingSalaryRangeError extends ValidationError {}
 
-export interface JobPostingProps {
-  id: string;
-  companyId: string;
+export interface JobPostingDraftInput {
+  kind: OpportunityKind;
   title: string;
   description: string;
   requirements: string;
-  salaryRange: SalaryRange;
+  salaryRange: SalaryRange | null;
   location: string;
   contactInfo: ContactInfo;
   unlockCost: CreditAmount;
+}
+
+export interface JobPostingProps extends JobPostingDraftInput {
+  id: string;
+  owner: JobPostingOwner;
   status: JobPostingStatus;
   rejectionReason: string | null;
   publishedAt: Date | null;
@@ -30,68 +37,68 @@ export interface JobPostingProps {
   createdAt: Date;
 }
 
-export interface JobPostingDraftInput {
-  title: string;
-  description: string;
-  requirements: string;
-  salaryRange: SalaryRange;
-  location: string;
-  contactInfo: ContactInfo;
-  unlockCost: CreditAmount;
-}
-
+// invariant: publishedBy diz só se quem publica é empresa ou profissional. O id,
+// o nome e o contato de quem publica ficam fora daqui até o desbloqueio.
 export interface JobPostingPublicView {
   id: string;
+  kind: OpportunityKind;
+  publishedBy: JobPostingOwnerRole;
   title: string;
   description: string;
   requirements: string;
-  salaryRangeCents: { min: number; max: number };
+  salaryRangeCents: { min: number; max: number } | null;
   location: string;
   unlockCost: number;
   publishedAt: Date | null;
   expiresAt: Date | null;
 }
 
+export interface JobPostingContactView {
+  email: string | null;
+  phone: string | null;
+  applicationUrl: string | null;
+}
+
 export interface JobPostingInternalView extends JobPostingPublicView {
-  companyId: string;
+  ownerId: string;
   status: JobPostingStatus;
-  contactInfo: {
-    email: string | null;
-    phone: string | null;
-    applicationUrl: string | null;
-  };
+  contactInfo: JobPostingContactView;
   rejectionReason: string | null;
   createdAt: Date;
 }
 
-export interface JobPostingCompanyInfo {
-  razaoSocial: string;
-  nomeFantasia: string | null;
+export interface JobPostingUnlockedView extends JobPostingPublicView {
+  publisherName: string;
+  isOwner: boolean;
+  contactInfo: JobPostingContactView;
 }
 
-export interface JobPostingUnlockedView extends JobPostingPublicView {
-  companyName: string;
-  contactInfo: {
-    email: string | null;
-    phone: string | null;
-    applicationUrl: string | null;
+function validDraft(input: JobPostingDraftInput): JobPostingDraftInput {
+  // invariant: vaga de emprego sempre mostra a faixa salarial; serviço e
+  // parceria podem ficar "a combinar".
+  if (input.kind === "JOB" && !input.salaryRange) {
+    throw new MissingSalaryRangeError("Informe a faixa salarial da vaga");
+  }
+  return {
+    kind: input.kind,
+    title: input.title,
+    description: input.description,
+    requirements: input.requirements,
+    salaryRange: input.salaryRange,
+    location: input.location,
+    contactInfo: input.contactInfo,
+    unlockCost: input.unlockCost,
   };
 }
 
 export class JobPosting {
   private constructor(private readonly props: JobPostingProps) {}
 
-  static create(input: JobPostingDraftInput & { companyId: string }): JobPosting {
+  static create(owner: JobPostingOwner, input: JobPostingDraftInput): JobPosting {
     return new JobPosting({
       id: randomUUID(),
-      companyId: input.companyId,
-      title: input.title,
-      description: input.description,
-      requirements: input.requirements,
-      salaryRange: input.salaryRange,
-      location: input.location,
-      contactInfo: input.contactInfo,
-      unlockCost: input.unlockCost,
+      owner: { role: owner.role, id: owner.id },
+      ...validDraft(input),
       status: "DRAFT",
       rejectionReason: null,
       publishedAt: null,
@@ -104,21 +111,25 @@ export class JobPosting {
     return new JobPosting(props);
   }
 
+  isOwnedBy(owner: JobPostingOwner): boolean {
+    return this.props.owner.role === owner.role && this.props.owner.id === owner.id;
+  }
+
+  // why: a reprovada também é editável — o motivo volta para quem publicou
+  // justamente para corrigir e reenviar (Termos de Uso, item 5).
   updateDraft(input: JobPostingDraftInput): void {
-    this.ensureStatus("DRAFT", "editar");
-    this.props.title = input.title;
-    this.props.description = input.description;
-    this.props.requirements = input.requirements;
-    this.props.salaryRange = input.salaryRange;
-    this.props.location = input.location;
-    this.props.contactInfo = input.contactInfo;
-    this.props.unlockCost = input.unlockCost;
+    if (this.props.status !== "DRAFT" && this.props.status !== "REJECTED") {
+      throw new InvalidJobPostingStateError(
+        `Não é possível editar uma oportunidade com status ${this.props.status}`,
+      );
+    }
+    Object.assign(this.props, validDraft(input));
   }
 
   submitForModeration(): void {
     if (this.props.status !== "DRAFT" && this.props.status !== "REJECTED") {
       throw new InvalidJobPostingStateError(
-        `Não é possível submeter para moderação uma vaga com status ${this.props.status}`,
+        `Não é possível submeter para moderação uma oportunidade com status ${this.props.status}`,
       );
     }
     this.props.status = "IN_MODERATION";
@@ -146,12 +157,10 @@ export class JobPosting {
     this.props.status = "CLOSED";
   }
 
-  /**
-   * Tira a vaga do ar porque a empresa excluiu a conta. Ao contrário de
-   * close(), vale para qualquer status ainda aberto (rascunho, moderação,
-   * publicada, rejeitada). Devolve false se a vaga já estava encerrada.
-   */
-  withdrawForCompanyDeletion(): boolean {
+  // why: quem publicou excluiu a conta. Ao contrário de close(), vale para
+  // qualquer status ainda aberto (rascunho, moderação, publicada, rejeitada);
+  // devolve false se a oportunidade já estava encerrada.
+  withdrawForAccountDeletion(): boolean {
     if (this.props.status === "CLOSED" || this.props.status === "EXPIRED") {
       return false;
     }
@@ -163,7 +172,7 @@ export class JobPosting {
     this.ensureStatus("PUBLISHED", "expirar");
     if (!this.props.expiresAt || now < this.props.expiresAt) {
       throw new InvalidJobPostingStateError(
-        "A vaga ainda não atingiu a data de expiração",
+        "A oportunidade ainda não atingiu a data de expiração",
       );
     }
     this.props.status = "EXPIRED";
@@ -172,7 +181,7 @@ export class JobPosting {
   private ensureStatus(expected: JobPostingStatus, action: string): void {
     if (this.props.status !== expected) {
       throw new InvalidJobPostingStateError(
-        `Não é possível ${action} uma vaga com status ${this.props.status}`,
+        `Não é possível ${action} uma oportunidade com status ${this.props.status}`,
       );
     }
   }
@@ -180,13 +189,17 @@ export class JobPosting {
   toPublicView(): JobPostingPublicView {
     return {
       id: this.props.id,
+      kind: this.props.kind,
+      publishedBy: this.props.owner.role,
       title: this.props.title,
       description: this.props.description,
       requirements: this.props.requirements,
-      salaryRangeCents: {
-        min: this.props.salaryRange.minValue.valueInCents,
-        max: this.props.salaryRange.maxValue.valueInCents,
-      },
+      salaryRangeCents: this.props.salaryRange
+        ? {
+            min: this.props.salaryRange.minValue.valueInCents,
+            max: this.props.salaryRange.maxValue.valueInCents,
+          }
+        : null,
       location: this.props.location,
       unlockCost: this.props.unlockCost.value,
       publishedAt: this.props.publishedAt,
@@ -197,29 +210,34 @@ export class JobPosting {
   toInternalView(): JobPostingInternalView {
     return {
       ...this.toPublicView(),
-      companyId: this.props.companyId,
+      ownerId: this.props.owner.id,
       status: this.props.status,
-      contactInfo: {
-        email: this.props.contactInfo.email,
-        phone: this.props.contactInfo.phone,
-        applicationUrl: this.props.contactInfo.applicationUrl,
-      },
+      contactInfo: this.contactView(),
       rejectionReason: this.props.rejectionReason,
       createdAt: this.props.createdAt,
     };
   }
 
-  // Só deve ser chamada pelo módulo job-unlock, depois de confirmado que o
-  // trabalhador já desbloqueou esta vaga (documento 2, seção 4).
-  toUnlockedView(companyInfo: JobPostingCompanyInfo): JobPostingUnlockedView {
+  // invariant: só o módulo job-unlock chama, depois de confirmar que o
+  // profissional desbloqueou esta oportunidade ou é quem a publicou
+  // (documento 2, seção 4).
+  toUnlockedView(viewer: {
+    publisherName: string;
+    isOwner: boolean;
+  }): JobPostingUnlockedView {
     return {
       ...this.toPublicView(),
-      companyName: companyInfo.nomeFantasia ?? companyInfo.razaoSocial,
-      contactInfo: {
-        email: this.props.contactInfo.email,
-        phone: this.props.contactInfo.phone,
-        applicationUrl: this.props.contactInfo.applicationUrl,
-      },
+      publisherName: viewer.publisherName,
+      isOwner: viewer.isOwner,
+      contactInfo: this.contactView(),
+    };
+  }
+
+  private contactView(): JobPostingContactView {
+    return {
+      email: this.props.contactInfo.email,
+      phone: this.props.contactInfo.phone,
+      applicationUrl: this.props.contactInfo.applicationUrl,
     };
   }
 
@@ -227,8 +245,8 @@ export class JobPosting {
     return this.props.id;
   }
 
-  get companyId(): string {
-    return this.props.companyId;
+  get owner(): JobPostingOwner {
+    return { ...this.props.owner };
   }
 
   get status(): JobPostingStatus {

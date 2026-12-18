@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../../lib/auth/auth-context";
-import { isActive, navItemsFor } from "./nav-items";
+import { isActive, quickNavItemsFor } from "./nav-items";
 
 export function TabBar(): JSX.Element {
   const { payload } = useAuth();
   const pathname = usePathname();
-  const items = navItemsFor(payload?.role);
+  const items = quickNavItemsFor(payload?.role);
 
   return (
     <nav className="tabbar" aria-label="Navegação rápida">

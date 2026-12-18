@@ -5,12 +5,14 @@ import { WorkerRepository } from "../ports/worker-repository.port";
 
 @Injectable()
 export class SuspendWorkerUseCase {
-  constructor(@Inject(WORKER_REPOSITORY) private readonly workerRepository: WorkerRepository) {}
+  constructor(
+    @Inject(WORKER_REPOSITORY) private readonly workerRepository: WorkerRepository,
+  ) {}
 
   async execute(workerId: string): Promise<void> {
     const worker = await this.workerRepository.findById(workerId);
     if (!worker) {
-      throw new WorkerNotFoundError(`Trabalhador não encontrado: ${workerId}`);
+      throw new WorkerNotFoundError(`Profissional não encontrado: ${workerId}`);
     }
 
     worker.suspend();

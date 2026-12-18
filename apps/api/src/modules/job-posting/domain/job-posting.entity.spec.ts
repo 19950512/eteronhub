@@ -4,27 +4,31 @@ import {
   InvalidJobPostingStateError,
   JobPosting,
   MissingRejectionReasonError,
+  MissingSalaryRangeError,
 } from "./job-posting.entity";
 import { SalaryRange } from "./salary-range.vo";
 
 function createDraft(): JobPosting {
-  return JobPosting.create({
-    companyId: "company-1",
-    title: "Desenvolvedor Backend",
-    description: "Descrição da vaga",
-    requirements: "Node.js, TypeScript",
-    salaryRange: SalaryRange.create(300000, 500000),
-    location: "São Paulo, SP",
-    contactInfo: ContactInfo.create({ email: "vagas@empresa.com" }),
-    unlockCost: CreditAmount.of(10),
-  });
+  return JobPosting.create(
+    { role: "COMPANY", id: "company-1" },
+    {
+      kind: "JOB",
+      title: "Desenvolvedor Backend",
+      description: "Descrição da vaga",
+      requirements: "Node.js, TypeScript",
+      salaryRange: SalaryRange.create(300000, 500000),
+      location: "São Paulo, SP",
+      contactInfo: ContactInfo.create({ email: "vagas@empresa.com" }),
+      unlockCost: CreditAmount.of(10),
+    },
+  );
 }
 
 describe("JobPosting", () => {
   it("começa em DRAFT e não expõe dados da empresa na visão pública", () => {
     const jobPosting = createDraft();
     expect(jobPosting.status).toBe("DRAFT");
-    expect(jobPosting.toPublicView()).not.toHaveProperty("companyId");
+    expect(jobPosting.toPublicView()).not.toHaveProperty("ownerId");
     expect(jobPosting.toPublicView()).not.toHaveProperty("contactInfo");
   });
 
@@ -91,12 +95,85 @@ describe("JobPosting", () => {
     expect(() => jobPosting.close()).toThrow(InvalidJobPostingStateError);
   });
 
-  it("só permite editar o rascunho enquanto está em DRAFT", () => {
+  it("permite corrigir a oportunidade reprovada e reenviar", () => {
+    const jobPosting = createDraft();
+    jobPosting.submitForModeration();
+    jobPosting.reject("Falta o local");
+
+    jobPosting.updateDraft({
+      kind: "SERVICE",
+      title: "Detalhamento de galpão",
+      description: "Preciso de apoio no detalhamento",
+      requirements: "Tekla",
+      salaryRange: null,
+      location: "Limeira, SP",
+      contactInfo: ContactInfo.create({ email: "outro@empresa.com" }),
+      unlockCost: CreditAmount.of(5),
+    });
+    jobPosting.submitForModeration();
+
+    expect(jobPosting.toInternalView()).toMatchObject({
+      status: "IN_MODERATION",
+      title: "Detalhamento de galpão",
+      location: "Limeira, SP",
+    });
+  });
+
+  it.each(["SERVICE", "PARTNERSHIP"] as const)(
+    "aceita %s sem valor, para combinar depois",
+    (kind) => {
+      const jobPosting = JobPosting.create(
+        { role: "WORKER", id: "worker-1" },
+        {
+          kind,
+          title: "Apoio em montagem",
+          description: "Descrição",
+          requirements: "NR-35",
+          salaryRange: null,
+          location: "Campinas, SP",
+          contactInfo: ContactInfo.create({ phone: "19999990000" }),
+          unlockCost: CreditAmount.of(5),
+        },
+      );
+      expect(jobPosting.toPublicView()).toMatchObject({
+        kind,
+        publishedBy: "WORKER",
+        salaryRangeCents: null,
+      });
+    },
+  );
+
+  it("exige a faixa salarial quando é vaga de emprego", () => {
+    expect(() =>
+      JobPosting.create(
+        { role: "COMPANY", id: "company-1" },
+        {
+          kind: "JOB",
+          title: "Soldador",
+          description: "Descrição",
+          requirements: "MIG",
+          salaryRange: null,
+          location: "Campinas, SP",
+          contactInfo: ContactInfo.create({ phone: "19999990000" }),
+          unlockCost: CreditAmount.of(5),
+        },
+      ),
+    ).toThrow(MissingSalaryRangeError);
+  });
+
+  it("diferencia empresa e profissional com o mesmo id como donos", () => {
+    const jobPosting = createDraft();
+    expect(jobPosting.isOwnedBy({ role: "COMPANY", id: "company-1" })).toBe(true);
+    expect(jobPosting.isOwnedBy({ role: "WORKER", id: "company-1" })).toBe(false);
+  });
+
+  it("não permite editar depois de enviada para moderação", () => {
     const jobPosting = createDraft();
     jobPosting.submitForModeration();
 
     expect(() =>
       jobPosting.updateDraft({
+        kind: "JOB",
         title: "Outro título",
         description: "Outra descrição",
         requirements: "Outros requisitos",
@@ -108,7 +185,7 @@ describe("JobPosting", () => {
     ).toThrow(InvalidJobPostingStateError);
   });
 
-  describe("withdrawForCompanyDeletion", () => {
+  describe("withdrawForAccountDeletion", () => {
     it.each([
       ["DRAFT", (job: JobPosting) => job],
       ["IN_MODERATION", (job: JobPosting) => (job.submitForModeration(), job)],
@@ -122,7 +199,7 @@ describe("JobPosting", () => {
       ],
     ])("encerra uma vaga %s", (_status, prepare) => {
       const jobPosting = prepare(createDraft());
-      expect(jobPosting.withdrawForCompanyDeletion()).toBe(true);
+      expect(jobPosting.withdrawForAccountDeletion()).toBe(true);
       expect(jobPosting.status).toBe("CLOSED");
     });
 
@@ -134,7 +211,7 @@ describe("JobPosting", () => {
         new Date("2026-01-31T00:00:00Z"),
       );
       jobPosting.close();
-      expect(jobPosting.withdrawForCompanyDeletion()).toBe(false);
+      expect(jobPosting.withdrawForAccountDeletion()).toBe(false);
       expect(jobPosting.status).toBe("CLOSED");
     });
   });

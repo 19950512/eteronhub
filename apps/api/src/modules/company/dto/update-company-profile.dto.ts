@@ -6,6 +6,8 @@ import {
   IsString,
   MaxLength,
 } from "class-validator";
+import { OTHER_OPTION_MAX_LENGTH } from "../../../shared-kernel/domain/other-option";
+import { VALUE_CHAIN_AREAS } from "../../../shared-kernel/domain/value-chain-area";
 
 export class UpdateCompanyProfileDto {
   @IsOptional()
@@ -50,8 +52,15 @@ export class UpdateCompanyProfileDto {
   services?: string[];
 
   @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(VALUE_CHAIN_AREAS.length)
+  @IsString({ each: true })
+  areas?: string[];
+
+  @IsOptional()
   @IsString()
-  area?: string | null;
+  @MaxLength(OTHER_OPTION_MAX_LENGTH)
+  areaOther?: string | null;
 
   @IsOptional()
   @IsBoolean()

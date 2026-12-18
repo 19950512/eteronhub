@@ -1,6 +1,11 @@
-import { IsEmail, IsInt, IsOptional, IsString, IsUrl, Min } from "class-validator";
+import { IsEmail, IsIn, IsInt, IsOptional, IsString, IsUrl, Min } from "class-validator";
+import { OPPORTUNITY_KINDS, OpportunityKind } from "../domain/opportunity-kind";
 
 export class JobPostingDto {
+  @IsOptional()
+  @IsIn(OPPORTUNITY_KINDS)
+  kind?: OpportunityKind;
+
   @IsString()
   title!: string;
 
@@ -10,13 +15,15 @@ export class JobPostingDto {
   @IsString()
   requirements!: string;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  salaryMinCents!: number;
+  salaryMinCents?: number | null;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  salaryMaxCents!: number;
+  salaryMaxCents?: number | null;
 
   @IsString()
   location!: string;

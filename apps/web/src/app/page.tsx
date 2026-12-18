@@ -11,42 +11,44 @@ import Image from "next/image";
 import Link from "next/link";
 import { marketImages, type MarketImage } from "../assets/images";
 import { RecentProjects } from "../components/home/recent-projects";
-import { JobResults } from "../components/jobs/job-results";
-import { VALUE_CHAIN_AREAS } from "../lib/profile-options";
+import { OpportunityResults } from "../components/opportunities/opportunity-results";
+import { OTHER_AREA, VALUE_CHAIN_AREAS } from "../lib/profile-options";
 
 const SHORTCUTS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/profissionais", label: "Profissionais", icon: Users },
   { href: "/empresas", label: "Empresas", icon: Building2 },
   { href: "/projetos", label: "Projetos", icon: FolderOpen },
-  { href: "/vagas", label: "Vagas", icon: BriefcaseBusiness },
+  { href: "/oportunidades", label: "Oportunidades", icon: BriefcaseBusiness },
 ];
 
 const SHOWCASE: { href: string; title: string; text: string; image: MarketImage }[] = [
   {
-    href: "/projetos",
-    title: "Projetos e realizações",
-    text: "Conheça trabalhos do setor.",
-    image: marketImages.project,
-  },
-  {
-    href: "/empresas",
-    title: "Empresas e parceiros",
-    text: "Encontre novas conexões.",
-    image: marketImages.fabrication,
-  },
-  {
     href: "/profissionais",
-    title: "Talentos do setor",
-    text: "Conheça quem faz acontecer.",
+    title: "Encontre especialistas",
+    text: "Conheça profissionais de diferentes áreas e encontre a experiência que seu projeto precisa.",
     image: marketImages.talent,
   },
   {
-    href: "/vagas",
-    title: "Oportunidades",
-    text: "Descubra novos caminhos.",
+    href: "/empresas",
+    title: "Construa novas parcerias",
+    text: "Encontre fabricantes, fornecedores e prestadores de serviços especializados.",
+    image: marketImages.fabrication,
+  },
+  {
+    href: "/projetos",
+    title: "Valorize seu trabalho",
+    text: "Apresente seus projetos e mostre ao mercado sua capacidade de realização.",
+    image: marketImages.project,
+  },
+  {
+    href: "/oportunidades",
+    title: "Descubra oportunidades",
+    text: "Encontre novos caminhos profissionais e os talentos que sua empresa precisa.",
     image: marketImages.erection,
   },
 ];
+
+const NAMED_AREAS = VALUE_CHAIN_AREAS.filter((area) => area.code !== OTHER_AREA);
 
 export default function HomePage(): JSX.Element {
   return (
@@ -73,12 +75,18 @@ export default function HomePage(): JSX.Element {
                 O mundo da estrutura metálica se encontra aqui.
               </h1>
               <p className="hub-hero-lead">
-                Pessoas, empresas, projetos e oportunidades. Um espaço para quem constrói
-                em aço.
+                Conecte-se com quem projeta, fabrica e constrói em aço. Mostre seu
+                trabalho, encontre parceiros e abra caminho para novos negócios e
+                oportunidades.
               </p>
-              <Link href="/cadastro" className="btn btn-primary btn-lg hub-hero-cta">
-                Faça parte do Eteron Hub
-              </Link>
+              <div className="hub-hero-actions">
+                <Link href="/cadastro" className="btn btn-primary btn-lg">
+                  Faça parte do EteronHub
+                </Link>
+                <Link href="#explorar" className="btn btn-secondary btn-lg">
+                  Explorar o Hub
+                </Link>
+              </div>
               <form className="hub-search" action="/profissionais" role="search">
                 <label htmlFor="busca-setor" className="sr-only">
                   O que você procura no setor?
@@ -109,7 +117,7 @@ export default function HomePage(): JSX.Element {
       <section className="hub-showcase" id="explorar" aria-labelledby="explorar-titulo">
         <div className="container">
           <h2 id="explorar-titulo" className="hub-section-title">
-            Conheça o que o setor constrói
+            Por que fazer parte do EteronHub
           </h2>
           <div className="hub-tiles">
             {SHOWCASE.map((tile) => (
@@ -141,12 +149,12 @@ export default function HomePage(): JSX.Element {
           <div>
             <h2 id="cadeia">Toda a cadeia da construção metálica. Um só lugar.</h2>
             <p className="text-muted" style={{ marginBottom: "var(--space-6)" }}>
-              Cada especialidade tem seu valor. O Eteron Hub aproxima quem participa das
+              Cada especialidade tem seu valor. O EteronHub aproxima quem participa das
               diferentes etapas da construção metálica, conectando conhecimento,
               experiência e capacidade de realização.
             </p>
             <dl className="trade-list">
-              {VALUE_CHAIN_AREAS.map((area) => (
+              {NAMED_AREAS.map((area) => (
                 <div key={area.code}>
                   <dt>
                     <Link href={`/profissionais?area=${area.code}`}>{area.label}</Link>
@@ -161,16 +169,16 @@ export default function HomePage(): JSX.Element {
 
       <RecentProjects />
 
-      <section className="block" aria-labelledby="vagas-abertas">
+      <section className="block" aria-labelledby="oportunidades-abertas">
         <div className="container">
           <div className="block-head">
-            <h2 id="vagas-abertas">Oportunidades abertas agora</h2>
-            <Link href="/vagas" className="text-link">
+            <h2 id="oportunidades-abertas">Oportunidades abertas agora</h2>
+            <Link href="/oportunidades" className="text-link">
               Ver todas as oportunidades
               <ArrowRight aria-hidden="true" />
             </Link>
           </div>
-          <JobResults limit={4} />
+          <OpportunityResults limit={4} />
         </div>
       </section>
 
@@ -181,7 +189,7 @@ export default function HomePage(): JSX.Element {
             className="block-title"
             style={{ marginBottom: "var(--space-2)" }}
           >
-            Encontre seu lugar no Eteron Hub
+            Encontre seu lugar no EteronHub
           </h2>
           <p className="text-muted" style={{ marginBottom: "var(--space-8)" }}>
             Diferentes especialidades. Um propósito em comum.
@@ -196,7 +204,7 @@ export default function HomePage(): JSX.Element {
                 <li>Apareça para empresas e parceiros do setor.</li>
                 <li>Descubra novas oportunidades.</li>
               </ul>
-              <Link href="/cadastro/trabalhador" className="btn btn-primary">
+              <Link href="/cadastro/profissional" className="btn btn-primary">
                 Criar meu perfil
               </Link>
             </div>
@@ -207,7 +215,7 @@ export default function HomePage(): JSX.Element {
                 <li>Apresente sua empresa ao mercado.</li>
                 <li>Mostre seus projetos e serviços.</li>
                 <li>Encontre profissionais e parceiros.</li>
-                <li>Divulgue vagas e encontre talentos.</li>
+                <li>Divulgue vagas, serviços e parcerias.</li>
               </ul>
               <Link href="/cadastro/empresa" className="btn btn-secondary">
                 Cadastrar minha empresa
@@ -225,11 +233,11 @@ export default function HomePage(): JSX.Element {
           </h2>
           <p className="intro-lead">
             Por trás de cada estrutura metálica existem pessoas que projetam, calculam,
-            fabricam, fornecem e montam. O Eteron Hub nasceu para aproximar essas pessoas
-            e fortalecer todo o setor.
+            fabricam, fornecem e montam. O EteronHub nasceu para aproximar essas pessoas e
+            fortalecer todo o setor.
           </p>
           <Link href="/sobre" className="text-link">
-            Conheça o Eteron Hub
+            Conheça o EteronHub
             <ArrowRight aria-hidden="true" />
           </Link>
         </div>
@@ -240,12 +248,12 @@ export default function HomePage(): JSX.Element {
           <h2 id="chamada-final">Você também faz parte dessa estrutura.</h2>
           <p>
             Seja qual for a sua especialidade, sua experiência ou o tamanho da sua
-            empresa, existe um lugar para você no Eteron Hub. Vamos construir um setor
-            cada vez mais conectado.
+            empresa, existe um lugar para você no EteronHub. Vamos construir um setor cada
+            vez mais conectado.
           </p>
           <div className="cluster">
             <Link href="/cadastro" className="btn btn-primary btn-lg">
-              Faça parte do Eteron Hub
+              Faça parte do EteronHub
             </Link>
           </div>
         </div>

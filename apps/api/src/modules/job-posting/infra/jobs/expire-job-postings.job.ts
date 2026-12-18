@@ -21,7 +21,7 @@ export class ExpireJobPostingsJob {
         this.expireJobPostingsUseCase.execute(),
       );
     } catch (error) {
-      this.logger.error("Falha ao expirar vagas publicadas", error as Error);
+      this.logger.error("Falha ao expirar oportunidades publicadas", error as Error);
     }
   }
 }

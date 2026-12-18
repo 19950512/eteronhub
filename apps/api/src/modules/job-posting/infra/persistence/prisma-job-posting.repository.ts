@@ -2,10 +2,14 @@ import { Injectable } from "@nestjs/common";
 import type { JobPosting as JobPostingRecord } from "@prisma/client";
 import { PrismaService } from "../../../../infra/prisma/prisma.service";
 import { CreditAmount } from "../../../../shared-kernel/domain/credit-amount.vo";
+import {
+  JobPostingFilter,
+  JobPostingRepository,
+} from "../../application/ports/job-posting-repository.port";
 import { ContactInfo } from "../../domain/contact-info.vo";
 import { JobPosting, JobPostingStatus } from "../../domain/job-posting.entity";
+import { JobPostingOwner } from "../../domain/job-posting-owner";
 import { SalaryRange } from "../../domain/salary-range.vo";
-import { JobPostingFilter, JobPostingRepository } from "../../application/ports/job-posting-repository.port";
 
 @Injectable()
 export class PrismaJobPostingRepository implements JobPostingRepository {
@@ -13,45 +17,39 @@ export class PrismaJobPostingRepository implements JobPostingRepository {
 
   async save(jobPosting: JobPosting): Promise<void> {
     const view = jobPosting.toInternalView();
+    const content = {
+      kind: view.kind,
+      title: view.title,
+      description: view.description,
+      requirements: view.requirements,
+      salaryMinCents: view.salaryRangeCents?.min ?? null,
+      salaryMaxCents: view.salaryRangeCents?.max ?? null,
+      location: view.location,
+      contactEmail: view.contactInfo.email,
+      contactPhone: view.contactInfo.phone,
+      contactUrl: view.contactInfo.applicationUrl,
+      unlockCost: view.unlockCost,
+      status: view.status,
+      rejectionReason: view.rejectionReason,
+      publishedAt: view.publishedAt,
+      expiresAt: view.expiresAt,
+    };
 
     await this.prisma.jobPosting.upsert({
       where: { id: jobPosting.id },
       create: {
         id: jobPosting.id,
-        companyId: view.companyId,
-        title: view.title,
-        description: view.description,
-        requirements: view.requirements,
-        salaryMinCents: view.salaryRangeCents.min,
-        salaryMaxCents: view.salaryRangeCents.max,
-        location: view.location,
-        contactEmail: view.contactInfo.email,
-        contactPhone: view.contactInfo.phone,
-        contactUrl: view.contactInfo.applicationUrl,
-        unlockCost: view.unlockCost,
-        status: view.status,
-        rejectionReason: view.rejectionReason,
-        publishedAt: view.publishedAt,
-        expiresAt: view.expiresAt,
+        ownerRole: jobPosting.owner.role,
+        ownerId: jobPosting.owner.id,
+        ...content,
         createdAt: view.createdAt,
       },
-      update: {
-        title: view.title,
-        description: view.description,
-        requirements: view.requirements,
-        salaryMinCents: view.salaryRangeCents.min,
-        salaryMaxCents: view.salaryRangeCents.max,
-        location: view.location,
-        contactEmail: view.contactInfo.email,
-        contactPhone: view.contactInfo.phone,
-        contactUrl: view.contactInfo.applicationUrl,
-        unlockCost: view.unlockCost,
-        status: view.status,
-        rejectionReason: view.rejectionReason,
-        publishedAt: view.publishedAt,
-        expiresAt: view.expiresAt,
-      },
+      update: content,
     });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.jobPosting.deleteMany({ where: { id } });
   }
 
   async findById(id: string): Promise<JobPosting | null> {
@@ -59,9 +57,9 @@ export class PrismaJobPostingRepository implements JobPostingRepository {
     return record ? this.toDomain(record) : null;
   }
 
-  async findByCompany(companyId: string): Promise<JobPosting[]> {
+  async findByOwner(owner: JobPostingOwner): Promise<JobPosting[]> {
     const records = await this.prisma.jobPosting.findMany({
-      where: { companyId },
+      where: { ownerRole: owner.role, ownerId: owner.id },
       orderBy: { createdAt: "desc" },
     });
     return records.map((record) => this.toDomain(record));
@@ -71,7 +69,10 @@ export class PrismaJobPostingRepository implements JobPostingRepository {
     const records = await this.prisma.jobPosting.findMany({
       where: {
         status: "PUBLISHED",
-        ...(filter?.location ? { location: { contains: filter.location, mode: "insensitive" } } : {}),
+        ...(filter?.kind ? { kind: filter.kind } : {}),
+        ...(filter?.location
+          ? { location: { contains: filter.location, mode: "insensitive" } }
+          : {}),
       },
       orderBy: { publishedAt: "desc" },
     });
@@ -96,11 +97,12 @@ export class PrismaJobPostingRepository implements JobPostingRepository {
   private toDomain(record: JobPostingRecord): JobPosting {
     return JobPosting.restore({
       id: record.id,
-      companyId: record.companyId,
+      owner: { role: record.ownerRole, id: record.ownerId },
+      kind: record.kind,
       title: record.title,
       description: record.description,
       requirements: record.requirements,
-      salaryRange: SalaryRange.create(record.salaryMinCents, record.salaryMaxCents),
+      salaryRange: SalaryRange.optional(record.salaryMinCents, record.salaryMaxCents),
       location: record.location,
       contactInfo: ContactInfo.create({
         email: record.contactEmail,

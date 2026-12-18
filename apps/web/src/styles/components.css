@@ -476,6 +476,27 @@
   padding-left: 2.375rem;
 }
 
+.password-input {
+  position: relative;
+}
+
+.password-input > input {
+  padding-right: var(--touch);
+}
+
+.password-input > .icon-btn {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+}
+
+.password-input > .icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
 .segmented {
   display: grid;
   grid-auto-flow: column;

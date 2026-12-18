@@ -18,13 +18,15 @@ export function RecentProjects(): JSX.Element | null {
   if (!result.data || result.data.items.length === 0) return null;
   return (
     <section className="block" aria-labelledby="setor-constroi">
-      <div className="container">
-        <div className="block-head">
-          <h2 id="setor-constroi">O que o setor constrói</h2>
-          <Link href="/projetos" className="text-link">
-            Ver todos os projetos
-            <ArrowRight aria-hidden="true" />
-          </Link>
+      <div className="container stack-lg">
+        <div className="stack-sm">
+          <h2 id="setor-constroi" className="block-title" style={{ marginBottom: 0 }}>
+            O conhecimento que se transforma em realidade.
+          </h2>
+          <p className="text-muted">
+            Conheça projetos e trabalhos realizados por profissionais e empresas da
+            construção metálica.
+          </p>
         </div>
         <ul className="directory-grid">
           {result.data.items.map((project) => (
@@ -33,6 +35,12 @@ export function RecentProjects(): JSX.Element | null {
             </li>
           ))}
         </ul>
+        <div>
+          <Link href="/projetos" className="btn btn-secondary">
+            Explorar projetos do setor
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

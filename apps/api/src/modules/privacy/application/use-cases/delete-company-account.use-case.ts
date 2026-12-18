@@ -33,10 +33,13 @@ export class DeleteCompanyAccountUseCase {
     // a conta ser anonimizada: se o segundo passo falhar, a empresa continua com
     // acesso e pode tentar de novo — o contrário deixaria vaga publicada de uma
     // conta já excluída.
-    const jobPostings = await this.jobPostingRepository.findByCompany(companyId);
+    const jobPostings = await this.jobPostingRepository.findByOwner({
+      role: "COMPANY",
+      id: companyId,
+    });
     let withdrawn = 0;
     for (const jobPosting of jobPostings) {
-      if (jobPosting.withdrawForCompanyDeletion()) {
+      if (jobPosting.withdrawForAccountDeletion()) {
         await this.jobPostingRepository.save(jobPosting);
         withdrawn += 1;
       }
@@ -51,7 +54,7 @@ export class DeleteCompanyAccountUseCase {
     await this.companyRepository.save(company);
 
     this.logger.log(
-      `Conta de empresa ${companyId} excluída a pedido do titular; ${withdrawn} vaga(s) encerrada(s), ${projects} projeto(s) apagado(s)`,
+      `Conta de empresa ${companyId} excluída a pedido do titular; ${withdrawn} oportunidade(s) encerrada(s), ${projects} projeto(s) apagado(s)`,
     );
   }
 }

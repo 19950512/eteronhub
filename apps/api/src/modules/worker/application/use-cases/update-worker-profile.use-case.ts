@@ -14,9 +14,11 @@ export interface UpdateWorkerProfileInput {
   phone?: string | null;
   bio?: string | null;
   segments?: string[];
+  segmentOther?: string | null;
   softwares?: { name: string; version?: string | null }[];
   headline?: string | null;
-  area?: string | null;
+  areas?: string[];
+  areaOther?: string | null;
   city?: string | null;
   state?: string | null;
   publicProfile?: boolean;
@@ -38,18 +40,20 @@ export class UpdateWorkerProfileUseCase {
   ): Promise<WorkerProfileView> {
     const worker = await this.workerRepository.findById(workerId);
     if (!worker) {
-      throw new WorkerNotFoundError(`Trabalhador não encontrado: ${workerId}`);
+      throw new WorkerNotFoundError(`Profissional não encontrado: ${workerId}`);
     }
 
     worker.updateProfile({
       phone: input.phone?.trim() ? PhoneNumber.create(input.phone) : null,
       bio: input.bio ?? null,
       segments: (input.segments ?? []).map(parseWorkerSegment),
+      segmentOther: input.segmentOther ?? null,
       softwares: (input.softwares ?? []).map((software) =>
         WorkerSoftware.create(software),
       ),
       headline: input.headline ?? null,
-      area: present(input.area) ? parseValueChainArea(input.area) : null,
+      areas: (input.areas ?? []).map(parseValueChainArea),
+      areaOther: input.areaOther ?? null,
       city: input.city ?? null,
       state: present(input.state) ? BrazilianState.create(input.state) : null,
       publicProfile: input.publicProfile ?? false,

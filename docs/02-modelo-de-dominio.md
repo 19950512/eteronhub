@@ -82,20 +82,21 @@ Invariantes: CPF válido (dígito verificador).
 
 ---
 
-## 3. Módulo `job-posting` (Vaga)
+## 3. Módulo `job-posting` (Oportunidade)
 
 ### Entidade: `JobPosting` (Aggregate Root)
 
 | Campo                                           | Tipo                        | Observação                              |
 | ----------------------------------------------- | --------------------------- | --------------------------------------- |
 | id                                              | UUID                        |                                         |
-| companyId                                       | UUID                        | referência à empresa dona               |
+| owner (role, id)                                | VO `JobPostingOwner`        | `COMPANY` ou `WORKER`, e o id da conta  |
+| kind                                            | enum `OpportunityKind`      | `JOB`, `SERVICE`, `PARTNERSHIP`         |
 | title                                           | string                      |                                         |
 | description                                     | string                      |                                         |
 | category                                        | VO `JobCategory`            | função/especialidade                    |
 | contractType                                    | enum                        | `CLT`, `PJ`, `TEMPORARY`, `FREELANCE`   |
 | location                                        | VO `Location` (city, state) |                                         |
-| salaryRange                                     | VO `SalaryRange`            | opcional (min/max)                      |
+| salaryRange                                     | VO `SalaryRange`            | obrigatório só quando `kind = JOB`      |
 | unlockCost                                      | VO `CreditAmount`           | custo em créditos para desbloqueio      |
 | status                                          | enum `JobPostingStatus`     | ver abaixo                              |
 | moderatedBy                                     | UUID (admin)                | opcional                                |
@@ -113,17 +114,17 @@ transição não for permitida a partir do estado atual.
 ### Projeção pública (anonimizada)
 
 `PublicJobPostingView` (DTO de saída, não entidade): title, description, category,
-contractType, location, salaryRange, unlockCost, publishedAt — **sem** companyId
-exposto de forma identificável (usa um `jobPostingId` opaco).
+contractType, location, salaryRange, unlockCost, publishedAt, kind e `publishedBy`
+(empresa ou profissional) — **sem** o id do dono (usa um `jobPostingId` opaco).
 
 ### Casos de Uso
 
-- `CreateJobPostingUseCase` (empresa)
+- `CreateJobPostingUseCase` (empresa ou profissional)
 - `SubmitJobPostingForModerationUseCase`
-- `ListMyJobPostingsUseCase` (empresa vê status de todas as suas vagas)
-- `ListPublicJobPostingsUseCase` (trabalhador, filtros: categoria, cidade/UF)
+- `ListOwnJobPostingsUseCase` (quem publicou vê o status das suas oportunidades)
+- `ListPublicJobPostingsUseCase` (filtros: local e tipo)
 - `GetPublicJobPostingDetailsUseCase`
-- `CloseJobPostingUseCase` (empresa)
+- `CloseJobPostingUseCase` (quem publicou)
 - `ExpireStaleJobPostingsUseCase` (job agendado)
 - **Admin**: `ListPendingModerationUseCase`, `ApproveJobPostingUseCase`,
   `RejectJobPostingUseCase`, `SuspendJobPostingUseCase`

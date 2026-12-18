@@ -44,7 +44,7 @@ function AccountActionCard({ kind }: { kind: AccountKind }): JSX.Element {
     }
   }
 
-  const label = kind === "COMPANY" ? "empresa" : "trabalhador";
+  const label = kind === "COMPANY" ? "empresa" : "profissional";
   const article = kind === "COMPANY" ? "da" : "do";
   const suspend = kind === "COMPANY" ? suspendCompany : suspendWorker;
   const reactivate = kind === "COMPANY" ? reactivateCompany : reactivateWorker;
@@ -52,7 +52,7 @@ function AccountActionCard({ kind }: { kind: AccountKind }): JSX.Element {
   return (
     <section className="card stack" aria-labelledby={`${kind}-title`}>
       <h2 id={`${kind}-title`} className="card-title" style={{ margin: 0 }}>
-        {kind === "COMPANY" ? "Empresas" : "Trabalhadores"}
+        {kind === "COMPANY" ? "Empresas" : "Profissionais"}
       </h2>
       <Field id={`${kind}-id`} label={`ID ${article} ${label}`}>
         <input
@@ -96,7 +96,7 @@ function AccountManagement(): JSX.Element {
       <PageHeader
         eyebrow="Administração"
         title="Contas"
-        description="Cole o ID retornado no cadastro (ou visto no painel da empresa/trabalhador) para suspender ou reativar uma conta."
+        description="Cole o ID retornado no cadastro (ou visto no painel da empresa/profissional) para suspender ou reativar uma conta."
       />
       <div className="grid-2">
         <AccountActionCard kind="COMPANY" />

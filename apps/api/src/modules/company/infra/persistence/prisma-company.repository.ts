@@ -24,7 +24,8 @@ export class PrismaCompanyRepository implements CompanyRepository {
       website: company.website?.value ?? null,
       description: company.description,
       services: [...company.services],
-      area: company.area,
+      areas: [...company.areas],
+      areaOther: company.areaOther,
       publicProfile: company.publicProfile,
     };
     await this.prisma.company.upsert({
@@ -93,7 +94,8 @@ export class PrismaCompanyRepository implements CompanyRepository {
       website: record.website ? Website.create(record.website) : null,
       description: record.description,
       services: record.services,
-      area: record.area,
+      areas: record.areas,
+      areaOther: record.areaOther,
       publicProfile: record.publicProfile,
       createdAt: record.createdAt,
       deletedAt: record.deletedAt,

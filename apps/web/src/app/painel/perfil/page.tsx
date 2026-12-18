@@ -6,7 +6,8 @@ import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
 import { PrivacyPanel } from "../../../components/legal/privacy-panel";
 import {
-  AreaSelect,
+  AreaPicker,
+  OtherOptionField,
   PublicProfileToggle,
 } from "../../../components/profile/public-profile-fields";
 import { PageHeader } from "../../../components/ui/page-header";
@@ -23,6 +24,7 @@ import { RequireRole } from "../../../lib/auth/require-role";
 import { formatPhone } from "../../../lib/format";
 import {
   BRAZILIAN_STATES,
+  OTHER_SEGMENT,
   WORKER_BIO_MAX_LENGTH,
   WORKER_MAX_SEGMENTS,
   WORKER_MAX_SOFTWARES,
@@ -38,9 +40,11 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
   const [phone, setPhone] = useState(formatPhone(profile.phone));
   const [bio, setBio] = useState(profile.bio ?? "");
   const [segments, setSegments] = useState<string[]>(profile.segments);
+  const [segmentOther, setSegmentOther] = useState(profile.segmentOther ?? "");
   const [softwares, setSoftwares] = useState<WorkerSoftware[]>(profile.softwares);
   const [headline, setHeadline] = useState(profile.headline ?? "");
-  const [area, setArea] = useState(profile.area ?? "");
+  const [areas, setAreas] = useState<string[]>(profile.areas);
+  const [areaOther, setAreaOther] = useState(profile.areaOther ?? "");
   const [city, setCity] = useState(profile.city ?? "");
   const [uf, setUf] = useState(profile.state ?? "");
   const [publicProfile, setPublicProfile] = useState(profile.publicProfile);
@@ -63,11 +67,11 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
   function addSoftware(): void {
     const name = softwareName.trim();
     if (!name) {
-      setSoftwareError("Informe o nome do software.");
+      setSoftwareError("Informe o nome do sistema.");
       return;
     }
     if (softwares.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
-      setSoftwareError("Esse software já está na lista.");
+      setSoftwareError("Esse sistema já está na lista.");
       return;
     }
     setSoftwares([...softwares, { name, version: softwareVersion.trim() || null }]);
@@ -88,9 +92,11 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
         phone: phone.trim() || null,
         bio: bio.trim() || null,
         segments,
+        segmentOther: segmentOther.trim() || null,
         softwares,
         headline: headline.trim() || null,
-        area: area || null,
+        areas,
+        areaOther: areaOther.trim() || null,
         city: city.trim() || null,
         state: uf || null,
         publicProfile,
@@ -98,9 +104,11 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
       setPhone(formatPhone(updated.phone));
       setBio(updated.bio ?? "");
       setSegments(updated.segments);
+      setSegmentOther(updated.segmentOther ?? "");
       setSoftwares(updated.softwares);
       setHeadline(updated.headline ?? "");
-      setArea(updated.area ?? "");
+      setAreas(updated.areas);
+      setAreaOther(updated.areaOther ?? "");
       setCity(updated.city ?? "");
       setUf(updated.state ?? "");
       setPublicProfile(updated.publicProfile);
@@ -135,10 +143,12 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
             }}
           />
         </Field>
-        <AreaSelect
-          value={area}
-          onChange={(value) => {
-            setArea(value);
+        <AreaPicker
+          areas={areas}
+          areaOther={areaOther}
+          onChange={(next) => {
+            setAreas(next.areas);
+            setAreaOther(next.areaOther);
             setSaved(false);
           }}
         />
@@ -245,14 +255,26 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
             );
           })}
         </div>
+        {segments.includes(OTHER_SEGMENT) && (
+          <OtherOptionField
+            id="segmentOther"
+            label="Qual é o outro segmento?"
+            placeholder="Ex.: Estruturas para telecomunicações"
+            value={segmentOther}
+            onChange={(text) => {
+              setSegmentOther(text);
+              setSaved(false);
+            }}
+          />
+        )}
       </fieldset>
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Softwares utilizados</legend>
+        <legend className="fieldset-legend">Sistemas utilizados</legend>
         {softwares.length > 0 ? (
           <ul
             className="cluster"
-            aria-label="Softwares adicionados"
+            aria-label="Sistemas adicionados"
             style={{ padding: 0, listStyle: "none" }}
           >
             {softwares.map((software) => (
@@ -274,12 +296,12 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
             ))}
           </ul>
         ) : (
-          <p className="hint">Nenhum software adicionado.</p>
+          <p className="hint">Nenhum sistema adicionado.</p>
         )}
         {softwares.length < WORKER_MAX_SOFTWARES && (
           <>
             <div className="field-row">
-              <Field id="softwareName" label="Nome do software">
+              <Field id="softwareName" label="Nome do sistema">
                 <input
                   id="softwareName"
                   placeholder="Ex.: Tekla Structures"
@@ -314,7 +336,7 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
             <div>
               <button type="button" className="btn btn-secondary" onClick={addSoftware}>
                 <Plus aria-hidden="true" />
-                Adicionar software
+                Adicionar sistema
               </button>
             </div>
           </>
@@ -330,11 +352,13 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
         }}
         publicHref={profile.publicProfile ? `/profissionais/${profile.id}` : null}
       />
-      {publicProfile && (!headline.trim() || !area || !city.trim() || !uf) && (
-        <Alert tone="info">
-          Para aparecer no diretório, preencha especialidade, área, cidade e UF.
-        </Alert>
-      )}
+      {publicProfile &&
+        (!headline.trim() || areas.length === 0 || !city.trim() || !uf) && (
+          <Alert tone="info">
+            Para aparecer no diretório, preencha especialidade, ao menos uma área, cidade
+            e UF.
+          </Alert>
+        )}
 
       {error && <Alert tone="error">{error}</Alert>}
       {saved && <Alert tone="success">Perfil atualizado com sucesso.</Alert>}
@@ -362,9 +386,9 @@ function WorkerProfilePage(): JSX.Element {
   return (
     <div className="container container-narrow page">
       <PageHeader
-        eyebrow="Área do trabalhador"
+        eyebrow="Área do profissional"
         title="Meu perfil"
-        description="Conte para o setor no que você trabalha, onde atua e quais ferramentas domina."
+        description="Conte para o setor no que você trabalha, onde atua e quais sistemas domina."
       />
 
       {error && <Alert tone="error">{error}</Alert>}

@@ -81,6 +81,26 @@ function trimTrailingSlash(url: string): string {
   return url.replace(/\/+$/, "");
 }
 
+// invariant: em produção o disco só é usado por escolha explícita, com as duas
+// variáveis. LOCAL_UPLOADS_DIR precisa ser um volume persistente: sem volume, as
+// fotos somem no próximo deploy (ver deploy/vps/docker-compose.yml).
+function productionDiskStorage(source: EnvSource): ObjectStorageConfig {
+  const root = source.LOCAL_UPLOADS_DIR;
+  const publicUrl = source.API_PUBLIC_URL;
+  if (!root && !publicUrl) {
+    return { kind: "unavailable" };
+  }
+  if (!root || !publicUrl) {
+    throw new InvalidEnvironmentError([
+      "Fotos em disco exigem LOCAL_UPLOADS_DIR e API_PUBLIC_URL juntas em produção",
+    ]);
+  }
+  if (!publicUrl.startsWith("https://")) {
+    throw new InvalidEnvironmentError(["API_PUBLIC_URL precisa ser https em produção"]);
+  }
+  return { kind: "local", root, publicBaseUrl: trimTrailingSlash(publicUrl) };
+}
+
 // invariant: configuração parcial do R2/S3 derruba a API na subida — melhor do
 // que descobrir no primeiro envio de foto que falta a chave secreta.
 export function loadObjectStorageConfig(
@@ -104,7 +124,7 @@ export function loadObjectStorageConfig(
     ]);
   }
   if (isProduction(source)) {
-    return { kind: "unavailable" };
+    return productionDiskStorage(source);
   }
   return {
     kind: "local",

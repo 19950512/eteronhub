@@ -6,7 +6,7 @@ import { PRIVACY_CONTACT_EMAIL, PRIVACY_POLICY_VERSION } from "../../lib/legal";
 export const metadata: Metadata = {
   title: "Política de Privacidade",
   description:
-    "Quais dados o Eteron Hub coleta, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos da LGPD.",
+    "Quais dados o EteronHub coleta, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos da LGPD.",
 };
 
 const mail = <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>;
@@ -20,28 +20,28 @@ const DATA_MAP: {
 }[] = [
   {
     data: "Nome, CPF, e-mail e senha (guardada só como hash)",
-    who: "Trabalhador",
-    why: "Criar e proteger a conta; identificar quem pagou cada Pix",
+    who: "Profissional",
+    why: "Criar e proteger a conta; identificar quem pagou cada Pix e quem publica cada oportunidade",
     basis: "Execução de contrato (art. 7º, V)",
     keep: "Enquanto a conta existir. O CPF segue guardado depois da exclusão, junto dos pagamentos",
   },
   {
-    data: "Telefone, “sobre mim”, segmentos e softwares",
-    who: "Trabalhador (opcional)",
+    data: "Telefone, “sobre mim”, segmentos (inclusive o texto de “Outros”) e sistemas que usa",
+    who: "Profissional (opcional)",
     why: "Montar o perfil profissional",
     basis: "Execução de contrato (art. 7º, V)",
     keep: "Até você apagar ou excluir a conta",
   },
   {
-    data: "Especialidade ou cargo, área de atuação e cidade/UF",
-    who: "Trabalhador (opcional)",
+    data: "Especialidade ou cargo, áreas de atuação (inclusive o texto de “Outros”) e cidade/UF",
+    who: "Profissional (opcional)",
     why: "Montar o perfil profissional e permitir a busca por área e região",
     basis: "Execução de contrato (art. 7º, V)",
     keep: "Até você apagar ou excluir a conta",
   },
   {
-    data: "Perfil público: nome, especialidade, área, cidade/UF, “sobre mim”, segmentos e softwares",
-    who: "Trabalhador que ligar a opção “perfil público”",
+    data: "Perfil público: nome, especialidade, áreas, cidade/UF, “sobre mim”, segmentos e sistemas",
+    who: "Profissional que ligar a opção “perfil público”",
     why: "Mostrar o profissional no diretório aberto a qualquer visitante e a buscadores",
     basis: "Consentimento (art. 7º, I), revogável a qualquer momento desligando a opção",
     keep: "Visível só enquanto a opção estiver ligada",
@@ -49,7 +49,7 @@ const DATA_MAP: {
   {
     data: "CNPJ, razão social, e-mail e senha (hash)",
     who: "Empresa",
-    why: "Criar e proteger a conta; identificar quem publica cada vaga",
+    why: "Criar e proteger a conta; identificar quem publica cada oportunidade",
     basis: "Execução de contrato (art. 7º, V)",
     keep: "Enquanto a conta existir. CNPJ e razão social seguem guardados depois da exclusão",
   },
@@ -61,7 +61,7 @@ const DATA_MAP: {
     keep: "Até a empresa apagar ou excluir a conta",
   },
   {
-    data: "Apresentação, produtos e serviços e área de atuação",
+    data: "Apresentação, produtos e serviços e áreas de atuação (inclusive o texto de “Outros”)",
     who: "Empresa (opcional)",
     why: "Apresentar a empresa no diretório, se ela ligar o perfil público",
     basis: "Execução de contrato e consentimento (art. 7º, V e I)",
@@ -69,21 +69,21 @@ const DATA_MAP: {
   },
   {
     data: "Projetos: título, descrição, área, local, ano e fotos",
-    who: "Trabalhador e empresa (opcional)",
+    who: "Profissional e empresa (opcional)",
     why: "Mostrar trabalhos realizados na vitrine de projetos",
     basis: "Consentimento (art. 7º, I): só aparecem com o perfil público ligado",
     keep: "Até você apagar o projeto ou excluir a conta",
   },
   {
-    data: "Texto da vaga e contato informado nela (e-mail, telefone, link)",
-    who: "Empresa",
-    why: "Publicar a vaga e entregar o contato a quem a desbloqueia",
+    data: "Texto da oportunidade (vaga, serviço ou parceria) e contato informado nela (e-mail, telefone, link)",
+    who: "Profissional e empresa que publicam",
+    why: "Publicar a oportunidade e entregar o contato e o nome de quem publicou a quem a desbloqueia",
     basis: "Execução de contrato (art. 7º, V)",
-    keep: "Enquanto houver obrigação de guarda dos desbloqueios pagos",
+    keep: "Enquanto houver obrigação de guarda dos desbloqueios pagos. Se o profissional excluir a conta, as que ninguém desbloqueou são apagadas",
   },
   {
     data: "Compras de créditos (valor, data, situação, identificador do Pix) e desbloqueios",
-    who: "Trabalhador",
+    who: "Profissional",
     why: "Liberar créditos, conciliar pagamentos, dar suporte",
     basis: "Execução de contrato e obrigação legal (art. 7º, V e II)",
     keep: "Pelo prazo da legislação fiscal e contábil (em regra, 5 anos)",
@@ -111,11 +111,13 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       version={PRIVACY_POLICY_VERSION}
       summary={
         <ul>
-          <li>Coletamos só o necessário para a conta, as vagas e os pagamentos.</li>
+          <li>
+            Coletamos só o necessário para a conta, as oportunidades e os pagamentos.
+          </li>
           <li>Não vendemos dados e não usamos seus dados para publicidade.</li>
           <li>
-            A empresa fica anônima: o contato dela só aparece para quem desbloqueia a
-            vaga.
+            Quem publica uma oportunidade fica anônimo: nome e contato só aparecem para
+            quem a desbloqueia.
           </li>
           <li>
             Seu perfil só aparece no diretório público se você ligar essa opção, e CPF,
@@ -131,9 +133,9 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       <section>
         <h2>1. Quem cuida dos seus dados</h2>
         <p>
-          O Eteron Hub (eteronhub.com.br) é um ponto de encontro de profissionais e
-          empresas da construção metálica: diretório, vitrine de projetos e vagas. Para a
-          Lei Geral de Proteção de Dados (Lei nº 13.709/2018, “LGPD”), somos o{" "}
+          O EteronHub (eteronhub.com.br) é um ponto de encontro de profissionais e
+          empresas da construção metálica: diretório, vitrine de projetos e oportunidades.
+          Para a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, “LGPD”), somos o{" "}
           <em>controlador</em> dos dados tratados na plataforma.
         </p>
         <p>
@@ -189,19 +191,21 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       </section>
 
       <section>
-        <h2>4. Anonimato das empresas</h2>
+        <h2>4. Anonimato de quem publica oportunidades</h2>
         <p>
-          As vagas vão ao ar sem o nome da empresa. Nome e contato só aparecem para o
-          trabalhador depois que ele desbloqueia a vaga e os créditos são debitados. Antes
-          disso, nenhuma tela da plataforma mostra esses dados. A empresa, por sua vez,
-          não recebe dados do trabalhador pela plataforma: é o trabalhador quem decide
-          entrar em contato.
+          As oportunidades vão ao ar sem o nome de quem publicou; a página informa apenas
+          se é uma empresa ou um profissional. Nome e contato só aparecem para o
+          profissional que desbloqueia a oportunidade, depois que os créditos são
+          debitados. Antes disso, nenhuma tela pública mostra esses dados; só a nossa
+          equipe de moderação os vê, para revisar o anúncio. Quem publicou, por sua vez,
+          não recebe dados de quem desbloqueou: é essa pessoa quem decide entrar em
+          contato.
         </p>
         <p>
-          Se a empresa ligar o perfil público, o diretório mostra nome, setor, área,
+          Se a empresa ligar o perfil público, o diretório mostra nome, setor, áreas,
           cidade/UF, apresentação, serviços e projetos dela, mas nunca CNPJ, e-mail,
-          WhatsApp ou site. O perfil público não é ligado às vagas: nada nele indica quais
-          vagas são daquela empresa.
+          WhatsApp ou site. O perfil público, de empresa ou de profissional, não é ligado
+          às oportunidades: nada nele indica quais foram publicadas por aquela conta.
         </p>
       </section>
 
@@ -226,13 +230,9 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
           </li>
           <li>
             <strong>Provedores de infraestrutura</strong>: o servidor em nuvem onde ficam
-            a aplicação e o banco de dados, e a Cloudflare, que protege e entrega o site
-            (por ela passa o tráfego, inclusive o seu IP). Eles tratam os dados só sob
-            nossas instruções.
-          </li>
-          <li>
-            <strong>Cloudflare R2</strong>, onde ficam guardadas e de onde são entregues
-            as fotos dos projetos.
+            a aplicação, o banco de dados e as fotos dos projetos, e a Cloudflare, que
+            protege e entrega o site (por ela passa o tráfego, inclusive o seu IP). Eles
+            tratam os dados só sob nossas instruções.
           </li>
           <li>
             <strong>Autoridades públicas</strong>, quando a lei ou uma ordem judicial
@@ -291,7 +291,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
         </ul>
         <p>
           <strong>Como pedir:</strong> no seu perfil (
-          <Link href="/painel/perfil">trabalhador</Link> ou{" "}
+          <Link href="/painel/perfil">profissional</Link> ou{" "}
           <Link href="/empresa/perfil">empresa</Link>), a seção{" "}
           <strong>Privacidade e dados</strong> gera na hora a cópia completa em JSON e
           exclui a conta. Dados do perfil você corrige ali mesmo. Para os demais pedidos,
@@ -305,7 +305,12 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
           A exclusão é imediata e definitiva. Apagamos nome, e-mail, telefone, perfil
           profissional, perfil público, projetos e as fotos deles e, no caso de empresas,
           nome fantasia, apresentação, contatos e localização. O acesso é encerrado e as
-          vagas abertas da empresa saem do ar.
+          oportunidades que a conta publicou saem do ar.
+        </p>
+        <p>
+          Oportunidades de um profissional que ninguém desbloqueou são apagadas. As que
+          alguém já pagou para desbloquear continuam disponíveis só para essa pessoa, com
+          o contato informado no anúncio, porque ela pagou por ele.
         </p>
         <p>
           Ficam guardados, sem uso para outros fins, apenas os dados que a lei manda
@@ -318,7 +323,7 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
       <section>
         <h2>11. Menores de idade</h2>
         <p>
-          O Eteron Hub é só para maiores de 18 anos, e o cadastro pede essa declaração. Se
+          O EteronHub é só para maiores de 18 anos, e o cadastro pede essa declaração. Se
           descobrirmos uma conta de menor, ela será excluída.
         </p>
       </section>

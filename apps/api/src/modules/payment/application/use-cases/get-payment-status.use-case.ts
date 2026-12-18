@@ -15,7 +15,9 @@ export interface PaymentStatusOutput {
 
 @Injectable()
 export class GetPaymentStatusUseCase {
-  constructor(@Inject(PAYMENT_REPOSITORY) private readonly paymentRepository: PaymentRepository) {}
+  constructor(
+    @Inject(PAYMENT_REPOSITORY) private readonly paymentRepository: PaymentRepository,
+  ) {}
 
   async execute(workerId: string, paymentId: string): Promise<PaymentStatusOutput> {
     const payment = await this.paymentRepository.findById(paymentId);
@@ -23,7 +25,7 @@ export class GetPaymentStatusUseCase {
       throw new PaymentNotFoundError(`Pagamento não encontrado: ${paymentId}`);
     }
     if (payment.workerId !== workerId) {
-      throw new PaymentNotOwnedByWorkerError("Este pagamento não pertence ao trabalhador autenticado");
+      throw new PaymentNotOwnedByWorkerError("Este pagamento não pertence à sua conta");
     }
 
     return {

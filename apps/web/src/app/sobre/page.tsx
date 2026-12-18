@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Sobre o Eteron Hub",
+  title: "Sobre o EteronHub",
   description:
-    "Por que o Eteron Hub existe: aproximar profissionais e empresas de toda a cadeia da construção metálica. Conexões que constroem.",
+    "Por que o EteronHub existe: aproximar profissionais e empresas de toda a cadeia da construção metálica. Conexões que constroem.",
 };
 
 export default function SobrePage(): JSX.Element {
@@ -24,7 +24,7 @@ export default function SobrePage(): JSX.Element {
         <p>
           Cada uma com sua experiência, sua especialidade e sua contribuição para o setor.
         </p>
-        <p>O Eteron Hub nasceu para aproximar essas pessoas.</p>
+        <p>O EteronHub nasceu para aproximar essas pessoas.</p>
         <p>
           Para que profissionais sejam reconhecidos pelo que sabem fazer. Para que
           empresas encontrem os parceiros de que precisam. Para que bons trabalhos ganhem
@@ -44,12 +44,12 @@ export default function SobrePage(): JSX.Element {
           força ao conjunto.
         </p>
         <p>
-          <strong>Eteron Hub — Conexões que constroem.</strong>
+          <strong>EteronHub — Conexões que constroem.</strong>
         </p>
       </div>
 
       <div className="cluster">
-        <Link href="/cadastro/trabalhador" className="btn btn-primary btn-lg">
+        <Link href="/cadastro/profissional" className="btn btn-primary btn-lg">
           Criar meu perfil
         </Link>
         <Link href="/cadastro/empresa" className="btn btn-secondary btn-lg">

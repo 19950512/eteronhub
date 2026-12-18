@@ -9,12 +9,12 @@ export default function NotFound(): JSX.Element {
         </p>
         <h1>Essa página não existe</h1>
         <p className="text-muted">
-          O endereço pode ter mudado ou a página saiu do ar. As vagas continuam no mesmo
-          lugar.
+          O endereço pode ter mudado ou a página saiu do ar. As oportunidades continuam no
+          mesmo lugar.
         </p>
         <div className="cluster">
-          <Link href="/vagas" className="btn btn-primary">
-            Ver vagas
+          <Link href="/oportunidades" className="btn btn-primary">
+            Ver oportunidades
           </Link>
           <Link href="/" className="btn btn-secondary">
             Página inicial

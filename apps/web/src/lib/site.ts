@@ -1,4 +1,4 @@
-export const SITE_NAME = "Eteron Hub";
+export const SITE_NAME = "EteronHub";
 export const SITE_TAGLINE = "Conexões que constroem.";
 export const SITE_HEADLINE = "O mundo da estrutura metálica se encontra aqui";
 export const SITE_DESCRIPTION =

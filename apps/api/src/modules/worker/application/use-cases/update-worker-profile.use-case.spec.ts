@@ -1,6 +1,7 @@
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
 import { InvalidPhoneNumberError } from "../../../../shared-kernel/domain/phone-number.vo";
+import { InvalidOtherOptionError } from "../../../../shared-kernel/domain/other-option";
 import { InvalidValueChainAreaError } from "../../../../shared-kernel/domain/value-chain-area";
 import { InvalidWorkerProfileError, Worker } from "../../domain/worker.entity";
 import { InvalidWorkerSegmentError } from "../../domain/worker-segment";
@@ -87,6 +88,37 @@ describe("UpdateWorkerProfileUseCase", () => {
     expect(view).toMatchObject({ phone: null, bio: null, segments: [], softwares: [] });
   });
 
+  it("guarda várias áreas e o texto de Outros em área e segmento", async () => {
+    const worker = newWorker();
+    const view = await new UpdateWorkerProfileUseCase(
+      new SingleWorkerRepository(worker),
+    ).execute(worker.id, {
+      areas: ["PROJETOS", "OUTROS"],
+      areaOther: " Topografia ",
+      segments: ["GALPOES", "OUTRO"],
+      segmentOther: "Estádios",
+    });
+    expect(view).toMatchObject({
+      areas: ["PROJETOS", "OUTROS"],
+      areaOther: "Topografia",
+      segments: ["GALPOES", "OUTRO"],
+      segmentOther: "Estádios",
+    });
+  });
+
+  it.each([{ areas: ["OUTROS"] }, { segments: ["OUTRO"], segmentOther: "  " }])(
+    "pede o texto quando Outros vem sem descrição: %j",
+    async (input) => {
+      const worker = newWorker();
+      await expect(
+        new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker)).execute(
+          worker.id,
+          input,
+        ),
+      ).rejects.toThrow(InvalidOtherOptionError);
+    },
+  );
+
   it("rejeita segmento desconhecido", async () => {
     const worker = newWorker();
     await expect(
@@ -99,7 +131,7 @@ describe("UpdateWorkerProfileUseCase", () => {
     ).rejects.toThrow(InvalidWorkerSegmentError);
   });
 
-  it("rejeita mais de 10 segmentos", async () => {
+  it("rejeita mais de 15 segmentos", async () => {
     const worker = newWorker();
     const segments = [
       "TORRES",
@@ -113,6 +145,11 @@ describe("UpdateWorkerProfileUseCase", () => {
       "PORTOES_GRADES",
       "COBERTURA_METALICA",
       "MEZANINO",
+      "TUBULACAO",
+      "CALDEIRARIA",
+      "PASSARELAS",
+      "SILOS_TANQUES",
+      "PIPE_RACKS",
     ];
     await expect(
       new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker)).execute(
@@ -170,7 +207,7 @@ describe("UpdateWorkerProfileUseCase", () => {
       new SingleWorkerRepository(worker),
     ).execute(worker.id, {
       headline: "  Engenheira   calculista ",
-      area: "ENGENHARIA",
+      areas: ["ENGENHARIA"],
       city: "Curitiba",
       state: "pr",
       publicProfile: true,
@@ -178,7 +215,7 @@ describe("UpdateWorkerProfileUseCase", () => {
 
     expect(view).toMatchObject({
       headline: "Engenheira calculista",
-      area: "ENGENHARIA",
+      areas: ["ENGENHARIA"],
       city: "Curitiba",
       state: "PR",
       publicProfile: true,
@@ -191,7 +228,7 @@ describe("UpdateWorkerProfileUseCase", () => {
     await expect(
       new UpdateWorkerProfileUseCase(repository).execute(worker.id, {
         headline: "Montador",
-        area: "MONTAGEM",
+        areas: ["MONTAGEM"],
         publicProfile: true,
       }),
     ).rejects.toThrow(InvalidWorkerProfileError);
@@ -204,7 +241,7 @@ describe("UpdateWorkerProfileUseCase", () => {
     const useCase = new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker));
     await useCase.execute(worker.id, {
       headline: "Montador",
-      area: "MONTAGEM",
+      areas: ["MONTAGEM"],
       city: "Betim",
       state: "MG",
       publicProfile: true,
@@ -218,7 +255,7 @@ describe("UpdateWorkerProfileUseCase", () => {
     await expect(
       new UpdateWorkerProfileUseCase(new SingleWorkerRepository(worker)).execute(
         worker.id,
-        { area: "PADARIA" },
+        { areas: ["PADARIA"] },
       ),
     ).rejects.toThrow(InvalidValueChainAreaError);
   });

@@ -1,18 +1,19 @@
 import { JobPosting } from "../domain/job-posting.entity";
-import { JobPostingNotFoundError, JobPostingNotOwnedByCompanyError } from "./errors";
+import { JobPostingOwner } from "../domain/job-posting-owner";
+import { JobPostingNotFoundError, JobPostingNotOwnedError } from "./errors";
 import { JobPostingRepository } from "./ports/job-posting-repository.port";
 
 export async function loadOwnedJobPosting(
   jobPostingRepository: JobPostingRepository,
-  companyId: string,
+  owner: JobPostingOwner,
   jobPostingId: string,
 ): Promise<JobPosting> {
   const jobPosting = await jobPostingRepository.findById(jobPostingId);
   if (!jobPosting) {
-    throw new JobPostingNotFoundError(`Vaga não encontrada: ${jobPostingId}`);
+    throw new JobPostingNotFoundError(`Oportunidade não encontrada: ${jobPostingId}`);
   }
-  if (jobPosting.companyId !== companyId) {
-    throw new JobPostingNotOwnedByCompanyError("Esta vaga não pertence à empresa autenticada");
+  if (!jobPosting.isOwnedBy(owner)) {
+    throw new JobPostingNotOwnedError("Esta oportunidade não pertence à sua conta");
   }
   return jobPosting;
 }

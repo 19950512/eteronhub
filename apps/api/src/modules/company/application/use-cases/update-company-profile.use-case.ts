@@ -19,7 +19,8 @@ export interface UpdateCompanyProfileInput {
   website?: string | null;
   description?: string | null;
   services?: string[];
-  area?: string | null;
+  areas?: string[];
+  areaOther?: string | null;
   publicProfile?: boolean;
 }
 
@@ -51,7 +52,8 @@ export class UpdateCompanyProfileUseCase {
       website: present(input.website) ? Website.create(input.website) : null,
       description: input.description ?? null,
       services: input.services ?? [],
-      area: present(input.area) ? parseValueChainArea(input.area) : null,
+      areas: (input.areas ?? []).map(parseValueChainArea),
+      areaOther: input.areaOther ?? null,
       publicProfile: input.publicProfile ?? false,
     });
 

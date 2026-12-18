@@ -1,8 +1,9 @@
-import { IsEmail, IsIn, IsString } from "class-validator";
+import { IsEmail, IsIn, IsOptional, IsString } from "class-validator";
 
 export class LoginDto {
+  @IsOptional()
   @IsIn(["COMPANY", "WORKER"])
-  role!: "COMPANY" | "WORKER";
+  role?: "COMPANY" | "WORKER";
 
   @IsEmail()
   email!: string;

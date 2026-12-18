@@ -32,8 +32,8 @@ function UnlockHistory(): JSX.Element {
     <div className="container page container-narrow">
       <PageHeader
         eyebrow="Histórico"
-        title="Vagas desbloqueadas"
-        description="Toque em uma vaga para ver de novo o contato da empresa."
+        title="Oportunidades desbloqueadas"
+        description="Toque em uma oportunidade para ver de novo o contato de quem publicou."
       />
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -58,11 +58,11 @@ function UnlockHistory(): JSX.Element {
       {items && items.length === 0 && (
         <EmptyState
           icon={History}
-          title="Nenhuma vaga desbloqueada ainda"
-          description="Quando você desbloquear uma vaga, o contato da empresa fica salvo aqui."
+          title="Nenhuma oportunidade desbloqueada ainda"
+          description="Quando você desbloquear uma oportunidade, o contato fica salvo aqui."
           action={
-            <Link href="/vagas" className="btn btn-primary">
-              Buscar vagas
+            <Link href="/oportunidades" className="btn btn-primary">
+              Buscar oportunidades
             </Link>
           }
         />
@@ -72,13 +72,13 @@ function UnlockHistory(): JSX.Element {
         <ul className="card list" style={{ paddingBlock: "var(--space-2)" }}>
           {items.map((item) => (
             <li key={item.jobPostingId}>
-              <Link href={`/vagas/${item.jobPostingId}`} className="list-item">
+              <Link href={`/oportunidades/${item.jobPostingId}`} className="list-item">
                 <span className="icon-tile">
                   <LockOpen aria-hidden="true" />
                 </span>
                 <div className="list-item-body">
                   <p className="list-item-title">
-                    {item.jobPostingTitle ?? "Vaga removida"}
+                    {item.jobPostingTitle ?? "Oportunidade removida"}
                   </p>
                   <p className="text-xs text-muted">
                     {item.creditsSpent} créditos · desbloqueada em{" "}

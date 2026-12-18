@@ -4,9 +4,9 @@ import { ObjectStorage, StoredObjectInput } from "../../application/object-stora
 
 export const LOCAL_UPLOADS_ROUTE = "/uploads";
 
-// hazard: só para desenvolvimento. Em produção o container não tem volume
-// para isso e as fotos sumiriam no próximo deploy — env.ts nunca escolhe este
-// adaptador com NODE_ENV=production.
+// hazard: serve para uma réplica só. Cada container enxerga o próprio disco, então
+// com duas réplicas parte das fotos responderia 404 — aí é hora do R2/S3. Em
+// produção a pasta precisa ser um volume persistente (deploy/vps/docker-compose.yml).
 export class LocalDiskObjectStorage implements ObjectStorage {
   private readonly root: string;
 

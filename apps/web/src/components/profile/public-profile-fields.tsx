@@ -1,30 +1,88 @@
 import Link from "next/link";
-import { VALUE_CHAIN_AREAS } from "../../lib/profile-options";
+import {
+  OTHER_AREA,
+  OTHER_OPTION_MAX_LENGTH,
+  VALUE_CHAIN_AREAS,
+} from "../../lib/profile-options";
 import { Field } from "../ui/field";
 
-interface AreaSelectProps {
+interface OtherOptionFieldProps {
+  id: string;
+  label: string;
+  placeholder: string;
   value: string;
   onChange: (value: string) => void;
-  hint?: string;
 }
 
-export function AreaSelect({ value, onChange, hint }: AreaSelectProps): JSX.Element {
+// invariant: o texto é obrigatório porque a API recusa "Outros" sem descrição
+// (normalizeOtherOption em apps/api/src/shared-kernel/domain/other-option.ts).
+export function OtherOptionField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+}: OtherOptionFieldProps): JSX.Element {
   return (
-    <Field id="area" label="Área na cadeia da construção metálica" hint={hint} optional>
-      <select
-        id="area"
+    <Field id={id} label={label}>
+      <input
+        id={id}
+        required
+        maxLength={OTHER_OPTION_MAX_LENGTH}
+        placeholder={placeholder}
         value={value}
-        aria-describedby={hint ? "area-hint" : undefined}
         onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Selecione a área</option>
-        {VALUE_CHAIN_AREAS.map((area) => (
-          <option key={area.code} value={area.code}>
-            {area.label}
-          </option>
-        ))}
-      </select>
+      />
     </Field>
+  );
+}
+
+interface AreaPickerProps {
+  areas: string[];
+  areaOther: string;
+  onChange: (next: { areas: string[]; areaOther: string }) => void;
+}
+
+export function AreaPicker({ areas, areaOther, onChange }: AreaPickerProps): JSX.Element {
+  function toggle(code: string): void {
+    onChange({
+      areas: areas.includes(code)
+        ? areas.filter((item) => item !== code)
+        : [...areas, code],
+      areaOther,
+    });
+  }
+
+  return (
+    <div className="stack-sm" role="group" aria-labelledby="areas-titulo">
+      <p className="label" id="areas-titulo">
+        Áreas na cadeia da construção metálica
+        <span className="label-optional"> (pode marcar mais de uma)</span>
+      </p>
+      <div className="cluster">
+        {VALUE_CHAIN_AREAS.map((area) => (
+          <button
+            key={area.code}
+            type="button"
+            className="chip chip-toggle"
+            aria-pressed={areas.includes(area.code)}
+            title={area.detail}
+            onClick={() => toggle(area.code)}
+          >
+            {area.label}
+          </button>
+        ))}
+      </div>
+      {areas.includes(OTHER_AREA) && (
+        <OtherOptionField
+          id="areaOther"
+          label="Qual é a sua área?"
+          placeholder="Ex.: Protensão de estruturas"
+          value={areaOther}
+          onChange={(text) => onChange({ areas, areaOther: text })}
+        />
+      )}
+    </div>
   );
 }
 
@@ -43,12 +101,12 @@ const VISIBLE: Record<
 > = {
   WORKER: {
     shown:
-      "nome, especialidade, área, cidade/UF, apresentação, segmentos, softwares e seus projetos",
+      "nome, especialidade, áreas, cidade/UF, apresentação, segmentos, sistemas e seus projetos",
     hidden: "CPF, e-mail e telefone",
   },
   COMPANY: {
     shown:
-      "nome, setor, área, cidade/UF, apresentação, produtos e serviços e seus projetos",
+      "nome, setor, áreas, cidade/UF, apresentação, produtos e serviços e seus projetos",
     hidden: "CNPJ, e-mail, WhatsApp e site",
   },
 };

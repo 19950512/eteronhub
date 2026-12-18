@@ -29,11 +29,18 @@ export function registerWorker(input: RegisterWorkerInput): Promise<{ id: string
   return apiFetch("/workers", { method: "POST", body: input });
 }
 
+export type AccountRole = "COMPANY" | "WORKER";
+
+export type LoginResult =
+  { role: AccountRole; accessToken: string } | { chooseAccount: AccountRole[] };
+
+// why: sem `role` a API descobre a conta pelo e-mail e pela senha; ela só devolve
+// `chooseAccount` quando a mesma senha serve para uma conta de cada tipo.
 export function login(input: {
-  role: "COMPANY" | "WORKER";
+  role?: AccountRole;
   email: string;
   password: string;
-}): Promise<{ accessToken: string }> {
+}): Promise<LoginResult> {
   return apiFetch("/auth/login", { method: "POST", body: input });
 }
 

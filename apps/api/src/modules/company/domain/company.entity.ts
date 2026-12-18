@@ -10,6 +10,7 @@ import {
   deletedAccountEmail,
 } from "../../../shared-kernel/domain/deleted-account";
 import { Email } from "../../../shared-kernel/domain/email.vo";
+import { normalizeOtherOption } from "../../../shared-kernel/domain/other-option";
 import { PhoneNumber } from "../../../shared-kernel/domain/phone-number.vo";
 import { ValueChainArea } from "../../../shared-kernel/domain/value-chain-area";
 import { CompanySector } from "./company-sector";
@@ -45,7 +46,8 @@ export interface CompanyProps {
   website: Website | null;
   description: string | null;
   services: string[];
-  area: ValueChainArea | null;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   publicProfile: boolean;
   createdAt: Date;
   deletedAt?: Date | null;
@@ -60,13 +62,13 @@ export interface CompanyProfileInput {
   website: Website | null;
   description?: string | null;
   services?: string[];
-  area?: ValueChainArea | null;
+  areas?: ValueChainArea[];
+  areaOther?: string | null;
   publicProfile?: boolean;
 }
 
-// invariant: visão exclusiva da própria empresa (rota /companies/me). Nada
-// daqui pode ir para a listagem pública — a empresa é anônima para o
-// trabalhador até o desbloqueio, que expõe apenas o nome (ver JobPosting.toUnlockedView).
+// invariant: visão exclusiva da própria empresa (rota /companies/me); nunca vai para listagem pública.
+// invariant: nas oportunidades a empresa é anônima até o desbloqueio (ver JobPosting.toUnlockedView).
 export interface CompanyProfileView {
   id: string;
   cnpj: string;
@@ -80,7 +82,8 @@ export interface CompanyProfileView {
   website: string | null;
   description: string | null;
   services: string[];
-  area: ValueChainArea | null;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   publicProfile: boolean;
   createdAt: Date;
 }
@@ -110,7 +113,8 @@ export class Company {
       website: null,
       description: null,
       services: [],
-      area: null,
+      areas: [],
+      areaOther: null,
       publicProfile: false,
       createdAt: new Date(),
     });
@@ -150,11 +154,16 @@ export class Company {
     }
 
     const services = this.normalizeServices(input.services ?? []);
-    const area = input.area ?? null;
+    const areas = [...new Set(input.areas ?? [])];
+    const areaOther = normalizeOtherOption({
+      selected: areas.includes("OUTROS"),
+      text: input.areaOther,
+      label: "a outra área de atuação",
+    });
     const publicProfile = input.publicProfile ?? false;
     // invariant: perfil público sem esses dados viraria um card vazio no
     // diretório — e sem cidade/UF o filtro por região não acha a empresa.
-    if (publicProfile && (!area || !city || !description)) {
+    if (publicProfile && (areas.length === 0 || !city || !description)) {
       throw new InvalidCompanyProfileError(
         "Para deixar o perfil público, informe área de atuação, cidade, UF e apresentação",
       );
@@ -163,7 +172,8 @@ export class Company {
     this.props.nomeFantasia = nomeFantasia;
     this.props.description = description;
     this.props.services = services;
-    this.props.area = area;
+    this.props.areas = areas;
+    this.props.areaOther = areaOther;
     this.props.publicProfile = publicProfile;
     this.props.sector = input.sector;
     this.props.city = city;
@@ -192,7 +202,8 @@ export class Company {
     this.props.website = null;
     this.props.description = null;
     this.props.services = [];
-    this.props.area = null;
+    this.props.areas = [];
+    this.props.areaOther = null;
     this.props.publicProfile = false;
     this.props.status = "DELETED";
     this.props.deletedAt = now;
@@ -257,7 +268,8 @@ export class Company {
       website: this.props.website?.value ?? null,
       description: this.props.description,
       services: [...this.props.services],
-      area: this.props.area,
+      areas: [...this.props.areas],
+      areaOther: this.props.areaOther,
       publicProfile: this.props.publicProfile,
       createdAt: this.props.createdAt,
     };
@@ -319,8 +331,12 @@ export class Company {
     return this.props.services;
   }
 
-  get area(): ValueChainArea | null {
-    return this.props.area;
+  get areas(): readonly ValueChainArea[] {
+    return this.props.areas;
+  }
+
+  get areaOther(): string | null {
+    return this.props.areaOther;
   }
 
   get publicProfile(): boolean {

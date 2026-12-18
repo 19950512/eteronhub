@@ -17,6 +17,7 @@ import { JobPostingInternalView } from "../../lib/api/job-postings";
 import { useAuth } from "../../lib/auth/auth-context";
 import { RequireRole } from "../../lib/auth/require-role";
 import { formatDate, formatSalaryRange } from "../../lib/format";
+import { opportunityKindLabel, publisherLabel } from "../../lib/opportunity-options";
 
 function ModerationQueueItem({
   jobPosting,
@@ -39,7 +40,9 @@ function ModerationQueueItem({
       onDecided();
     } catch (err) {
       setError(
-        err instanceof ApiRequestError ? err.message : "Não foi possível aprovar a vaga",
+        err instanceof ApiRequestError
+          ? err.message
+          : "Não foi possível aprovar a oportunidade",
       );
     } finally {
       setBusy(null);
@@ -58,7 +61,9 @@ function ModerationQueueItem({
       onDecided();
     } catch (err) {
       setError(
-        err instanceof ApiRequestError ? err.message : "Não foi possível rejeitar a vaga",
+        err instanceof ApiRequestError
+          ? err.message
+          : "Não foi possível rejeitar a oportunidade",
       );
     } finally {
       setBusy(null);
@@ -79,12 +84,13 @@ function ModerationQueueItem({
             <MapPin aria-hidden="true" />
             {jobPosting.location}
           </span>
+          <span>{opportunityKindLabel(jobPosting.kind)}</span>
           <span>{formatSalaryRange(jobPosting.salaryRangeCents)}</span>
           <span>Criada em {formatDate(jobPosting.createdAt)}</span>
           <span>{jobPosting.unlockCost} créditos</span>
         </div>
         <p className="text-xs text-muted break-anywhere">
-          Empresa: {jobPosting.companyId}
+          {publisherLabel(jobPosting.publishedBy)}: {jobPosting.ownerId}
         </p>
       </div>
 
@@ -113,7 +119,7 @@ function ModerationQueueItem({
         <Field
           id={`reason-${jobPosting.id}`}
           label="Motivo da rejeição"
-          hint="Obrigatório apenas para rejeitar. A empresa verá este texto."
+          hint="Obrigatório apenas para rejeitar. Quem publicou verá este texto."
         >
           <textarea
             id={`reason-${jobPosting.id}`}
@@ -171,8 +177,8 @@ function ModerationQueue(): JSX.Element {
         title="Fila de moderação"
         description={
           jobPostings
-            ? `${jobPostings.length} ${jobPostings.length === 1 ? "vaga aguardando" : "vagas aguardando"} revisão.`
-            : "Revise as vagas antes de publicá-las."
+            ? `${jobPostings.length} ${jobPostings.length === 1 ? "oportunidade aguardando" : "oportunidades aguardando"} revisão.`
+            : "Revise as oportunidades antes de publicá-las."
         }
       />
 
@@ -188,7 +194,7 @@ function ModerationQueue(): JSX.Element {
         <EmptyState
           icon={ClipboardCheck}
           title="Fila zerada"
-          description="Nenhuma vaga pendente de moderação agora."
+          description="Nenhuma oportunidade pendente de moderação agora."
         />
       )}
 

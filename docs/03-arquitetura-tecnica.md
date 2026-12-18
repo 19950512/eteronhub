@@ -1,4 +1,4 @@
-# Eteron Hub — Arquitetura Técnica
+# EteronHub — Arquitetura Técnica
 
 ## 1. Stack
 
@@ -99,10 +99,11 @@ eteronhub/
 │   └── web/                               # Next.js (empresa + trabalhador + admin)
 │       └── src/
 │           ├── app/
-│           │   ├── (public)/vagas/            # listagem/detalhe de vagas (anonimizado)
-│           │   ├── (empresa)/empresa/         # cadastro, dashboard, minhas vagas
-│           │   ├── (trabalhador)/trabalhador/ # cadastro, carteira, vagas desbloqueadas
-│           │   └── (admin)/admin/             # moderação, financeiro, configurações
+│           │   ├── oportunidades/             # listagem/detalhe (anonimizado); /vagas redireciona
+│           │   ├── cadastro/                  # escolha, profissional, empresa
+│           │   ├── empresa/                   # painel, oportunidades, projetos, perfil
+│           │   ├── painel/                    # profissional: painel, créditos, desbloqueios etc.
+│           │   └── admin/                     # moderação, contas
 │           ├── components/
 │           ├── lib/api-client/                # client tipado consumindo a API NestJS
 │           └── ...
@@ -157,36 +158,39 @@ dependência do NestJS para dentro do Domain — a interface do repositório con
 
 ### Auth
 
-- `POST /auth/company/register`
-- `POST /auth/company/login`
-- `POST /auth/worker/register`
-- `POST /auth/worker/login`
-- `POST /auth/admin/login`
-- `POST /auth/refresh`
+- `POST /companies` e `POST /workers` (cadastro)
+- `POST /auth/login` `{ email, password, role? }` → `{ role, accessToken }`, ou
+  `{ chooseAccount: [...] }` quando a senha serve para uma conta de cada tipo (repita com `role`)
+- `POST /admin/auth/login`
 
 ### Empresa
 
 - `GET /companies/me/profile`
-- `PUT /companies/me/profile` (nome fantasia, setor, cidade/UF, WhatsApp, site — substitui o perfil inteiro; nunca exposto ao trabalhador)
-- `POST /job-postings` (cria em `DRAFT`)
-- `PATCH /job-postings/:id`
-- `POST /job-postings/:id/submit` (envia para moderação)
-- `POST /job-postings/:id/close`
-- `GET /job-postings/me` (todas as vagas da empresa logada, com status)
+- `PUT /companies/me/profile` (nome fantasia, setor, áreas, cidade/UF, WhatsApp, site, apresentação, serviços — substitui o perfil inteiro)
 
-### Trabalhador
+### Oportunidades de quem publica (empresa ou profissional)
+
+- `GET /me/job-postings` (todas as da conta logada, com status)
+- `POST /me/job-postings` (cria em `DRAFT`; `kind` = `JOB`, `SERVICE` ou `PARTNERSHIP`)
+- `PATCH /me/job-postings/:id` (rascunho ou rejeitada)
+- `POST /me/job-postings/:id/submit` (envia para moderação)
+- `POST /me/job-postings/:id/close`
+
+### Oportunidades públicas
+
+- `GET /job-postings` (listagem anonimizada, filtros: `location`, `kind`)
+- `GET /job-postings/:id` (anonimizada; com contato só para o profissional que desbloqueou ou publicou)
+
+### Profissional
 
 - `GET /workers/me/profile`
-- `PUT /workers/me/profile` (telefone, "sobre mim", segmentos de atuação, softwares — substitui o perfil inteiro)
-- `GET /job-postings/public` (listagem anonimizada, filtros: categoria, cidade, UF)
-- `GET /job-postings/public/:id`
-- `GET /wallet/me`
-- `GET /wallet/me/transactions`
+- `PUT /workers/me/profile` (telefone, "sobre mim", áreas, segmentos, sistemas (`softwares`) — substitui o perfil inteiro)
+- `POST /workers/me/job-postings/:id/unlock` (desbloqueia com créditos)
+- `GET /workers/me/job-unlocks`
+- `GET /workers/me/credit-wallet`
 - `GET /credit-packages`
 - `POST /credit-packages/:id/purchase` → cria `PixCharge`, retorna QR Code
 - `GET /pix-charges/:id/status` (polling opcional além do webhook)
-- `POST /job-postings/:id/unlock` → retorna dados de contato da empresa
-- `GET /job-unlocks/me`
 
 ### Diretório, vitrine e projetos
 
@@ -198,8 +202,9 @@ dependência do NestJS para dentro do Domain — a interface do repositório con
 - `GET /admin/projects` e `POST /admin/projects/:id/removal` `{ reason }`
 
 Fotos passam pela porta `ImageProcessor` (sharp: WebP 1600 px + miniatura 640 px, sem
-metadados) e são gravadas pela porta `ObjectStorage` do shared-kernel (R2/S3 em
-produção; disco local só em desenvolvimento — ver `apps/api/.env.example`).
+metadados) e são gravadas pela porta `ObjectStorage` do shared-kernel: R2/S3 quando as
+`STORAGE_*` estão preenchidas, disco nos demais casos (em produção, um volume; ver
+`apps/api/.env.example` e a seção 8 de `05-operacao-e-lancamento.md`).
 
 ### Webhook (público, sem JWT)
 

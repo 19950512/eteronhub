@@ -40,7 +40,7 @@ export default function AdminLoginPage(): JSX.Element {
       >
         <div className="auth-card-header">
           <h1>Acesso administrativo</h1>
-          <p className="text-muted">Área restrita à equipe de moderação do Eteron Hub.</p>
+          <p className="text-muted">Área restrita à equipe de moderação do EteronHub.</p>
         </div>
         <form className="form" onSubmit={handleSubmit}>
           <Field id="email" label="E-mail">

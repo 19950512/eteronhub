@@ -1,6 +1,6 @@
 # LGPD e privacidade
 
-Como o Eteron Hub atende a Lei nº 13.709/2018 (LGPD): o que está implementado,
+Como o EteronHub atende a Lei nº 13.709/2018 (LGPD): o que está implementado,
 onde fica no código e o que ainda depende de decisão ou de infraestrutura. Os
 textos públicos estão em `/politica-de-privacidade` e `/termos-de-uso`.
 
@@ -29,10 +29,10 @@ da versão anterior; pedir novo aceite ainda não está implementado.
 É anonimização, não `DELETE`: o id continua, porque pagamentos, créditos e desbloqueios
 apontam para ele e são registros financeiros de guarda obrigatória (art. 16, I).
 
-| Conta       | Apagado                                                                                                                                                                                                                             | Mantido (e por quê)                                                                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Trabalhador | nome (vira "Conta excluída"), e-mail (vira `excluida-<id>@conta-excluida.invalid`), senha, telefone, bio, segmentos, softwares, especialidade, área, cidade/UF, perfil público; projetos e fotos são apagados (registro e arquivos) | CPF — identifica o pagador dos Pix já feitos                                                            |
-| Empresa     | nome fantasia, e-mail, senha, setor, cidade/UF, WhatsApp, site, apresentação, serviços, área, perfil público; projetos e fotos apagados; vagas abertas/em moderação/rascunho viram `CLOSED`                                         | CNPJ e razão social — dado cadastral público da PJ, aparece no histórico de quem pagou pelo desbloqueio |
+| Conta        | Apagado                                                                                                                                                                                                                                                                                                  | Mantido (e por quê)                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Profissional | nome (vira "Conta excluída"), e-mail (vira `excluida-<id>@conta-excluida.invalid`), senha, telefone, bio, segmentos, sistemas, especialidade, áreas, cidade/UF, perfil público; projetos e fotos são apagados (registro e arquivos); oportunidades saem do ar, e as que ninguém desbloqueou são apagadas | CPF — identifica o pagador dos Pix já feitos; oportunidades que alguém pagou para desbloquear, com o contato informado |
+| Empresa      | nome fantasia, e-mail, senha, setor, cidade/UF, WhatsApp, site, apresentação, serviços, áreas, perfil público; projetos e fotos apagados; oportunidades abertas/em moderação/rascunho viram `CLOSED`                                                                                                     | CNPJ e razão social — dado cadastral público da PJ, aparece no histórico de quem pagou pelo desbloqueio                |
 
 O status vira `DELETED` e `deletedAt` é preenchido. O `AccountStatusReader` só aceita
 `ACTIVE`, então tokens já emitidos param de valer na hora. Uma conta excluída não pode
@@ -41,16 +41,18 @@ ser suspensa nem reativada pelo admin.
 Consequência conhecida: como o CPF/CNPJ fica, a mesma pessoa ou empresa não consegue
 se cadastrar de novo com ele. O e-mail é liberado.
 
-O contato informado nas vagas (e-mail, telefone, link) fica gravado: a regra do domínio
-exige ao menos um contato por vaga, e trabalhadores que já pagaram pelo desbloqueio
-continuam com acesso ao que compraram.
+O contato informado nas oportunidades (e-mail, telefone, link) fica gravado quando alguém
+já pagou pelo desbloqueio: essa pessoa continua com acesso ao que comprou. Quando quem
+publicou é um profissional, o contato é dado de pessoa física, então a oportunidade que
+ninguém desbloqueou é apagada inteira. As de empresa ficam guardadas como `CLOSED`.
 
 ## Compartilhamento
 
 - **Banco Inter**: a cobrança Pix leva só valor e descrição (`banco-inter-pix.gateway.ts`);
-  nome e CPF do trabalhador não são enviados.
-- **Cloudflare** (proxy do domínio) e o servidor da VPS.
-- **Cloudflare R2**: armazena e entrega as fotos dos projetos (já sem metadados).
+  nome e CPF do profissional não são enviados.
+- **Cloudflare** (proxy do domínio) e o servidor da VPS, onde ficam também as fotos dos
+  projetos (já sem metadados). Se as fotos passarem para o Cloudflare R2, a seção 6 da
+  Política precisa citar isso, com versão nova.
 
 ## Perfil público e diretório
 
@@ -59,14 +61,17 @@ continuam com acesso ao que compraram.
   hora — a consulta filtra no banco, não há cópia em cache.
 - Profissional: nunca saem CPF, e-mail nem telefone. Empresa: nunca saem CNPJ,
   e-mail, WhatsApp nem site — o contato da empresa continua só pelo desbloqueio
-  pago de vaga, e o perfil público não aponta para as vagas da empresa.
+  pago de oportunidade, e o perfil público não aponta para as oportunidades da conta.
+- A oportunidade pública diz só se quem publicou é empresa ou profissional
+  (`publishedBy`); nome, contato e id do dono só saem na visão desbloqueada, para o
+  próprio dono e para a moderação.
 - Projetos entram no ar sem revisão prévia; a moderação (`/admin/projetos`) retira
   com motivo visível ao dono.
 - Não há analytics, cookies de publicidade nem e-mail marketing.
 
 ## Pendências (fora do código)
 
-- [ ] Identificar o controlador na Política (razão social e CNPJ de quem opera o Eteron Hub).
+- [ ] Identificar o controlador na Política (razão social e CNPJ de quem opera o EteronHub).
 - [ ] Criar as caixas `privacidade@eteronhub.com.br` (encarregado/DPO) e
       `contato@eteronhub.com.br`, citadas nos textos.
 - [ ] Revisão jurídica dos dois textos antes de depender deles.

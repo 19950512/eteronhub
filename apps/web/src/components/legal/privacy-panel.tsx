@@ -15,13 +15,14 @@ import { Spinner } from "../ui/spinner";
 const DELETION_CONSEQUENCES = {
   WORKER: [
     "Seu nome, e-mail, telefone e perfil profissional são apagados e você perde o acesso.",
+    "Oportunidades que você publicou saem do ar na hora.",
     "Créditos que sobraram na carteira deixam de poder ser usados.",
     "Ficam guardados, sem uso comercial, o CPF e o histórico de pagamentos Pix e desbloqueios, pelo prazo que a lei exige.",
   ],
   COMPANY: [
     "Nome fantasia, e-mail, WhatsApp, site e localização são apagados e a empresa perde o acesso.",
-    "Todas as vagas abertas, em moderação ou em rascunho são encerradas na hora.",
-    "Ficam guardados CNPJ, razão social e o histórico das vagas, pelo prazo que a lei exige.",
+    "Todas as oportunidades abertas, em moderação ou em rascunho são encerradas na hora.",
+    "Ficam guardados CNPJ, razão social e o histórico das oportunidades, pelo prazo que a lei exige.",
   ],
 } as const;
 

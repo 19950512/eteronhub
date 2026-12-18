@@ -70,7 +70,7 @@ export class ConfirmPaymentUseCase {
     }
 
     this.logger.log(
-      `Pagamento ${payment.id} confirmado: ${payment.creditsAmount.value} créditos para o trabalhador ${payment.workerId}`,
+      `Pagamento ${payment.id} confirmado: ${payment.creditsAmount.value} créditos para o profissional ${payment.workerId}`,
     );
     return "CONFIRMED";
   }

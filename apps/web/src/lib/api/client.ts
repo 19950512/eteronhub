@@ -78,6 +78,8 @@ async function parseResponse<T>(response: Response): Promise<T> {
 
 function friendlyMessage(status: number, message: string): string {
   if (status === 413) return "Arquivo grande demais. Envie fotos de até 10 MB.";
+  if (status === 502 || status === 504)
+    return "O servidor não respondeu. Aguarde um instante e tente de novo.";
   if (status === 429)
     return "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.";
   return message;

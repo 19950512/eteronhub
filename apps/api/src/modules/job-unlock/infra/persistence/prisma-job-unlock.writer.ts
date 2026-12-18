@@ -9,6 +9,7 @@ import {
   InsufficientCreditsError,
 } from "../../../credit/domain/credit-wallet.entity";
 import { JobUnlock } from "../../domain/job-unlock.entity";
+import { JobPostingNotAvailableForUnlockError } from "../../application/errors";
 import {
   JobUnlockWriteResult,
   JobUnlockWriter,
@@ -52,6 +53,8 @@ export class PrismaJobUnlockWriter implements JobUnlockWriter {
         if (existingRecord) {
           return { jobUnlock: this.toDomain(existingRecord), alreadyExisted: true };
         }
+
+        await this.lockPublishedJobPosting(tx, input.jobPostingId);
 
         const walletRecord = await tx.creditWallet.upsert({
           where: { workerId: input.workerId },
@@ -125,6 +128,22 @@ export class PrismaJobUnlockWriter implements JobUnlockWriter {
         }
       }
       throw error;
+    }
+  }
+
+  // hazard: sem esta trava, a oportunidade some entre a checagem do caso de uso e o débito.
+  // hazard: nesse caso a pessoa pagaria por um contato já apagado (exclusão de conta).
+  private async lockPublishedJobPosting(
+    tx: Prisma.TransactionClient,
+    jobPostingId: string,
+  ): Promise<void> {
+    const [jobPosting] = await tx.$queryRaw<{ status: string }[]>`
+      SELECT "status"::text AS "status" FROM "JobPosting"
+      WHERE "id" = ${jobPostingId} FOR SHARE`;
+    if (jobPosting?.status !== "PUBLISHED") {
+      throw new JobPostingNotAvailableForUnlockError(
+        "Esta oportunidade não está disponível para desbloqueio",
+      );
     }
   }
 

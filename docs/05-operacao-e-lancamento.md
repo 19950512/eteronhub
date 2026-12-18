@@ -77,7 +77,36 @@ O script confirma: a API está no ar, conectou no banco (via `/credit-packages`)
 ## 6. Plano de rollback
 
 - **Aplicação (API/frontend):** deploys devem ser feitos de forma que o deploy anterior continue disponível para rollback imediato (ex.: manter a imagem/build anterior, não sobrescrever). Reverter é redeployar a versão anterior.
-- **Banco de dados:** migrations do Prisma são aditivas por padrão neste projeto (nenhuma migration até agora remove coluna ou tabela). Antes de qualquer migration que remova ou renomeie algo, faça backup do banco e tenha o `migration.sql` de reversão pronto — o Prisma não gera rollback automático.
+- **Banco de dados:** migrations do Prisma são aditivas por padrão neste projeto. Antes de qualquer migration que remova ou renomeie algo, faça backup do banco e tenha o `migration.sql` de reversão pronto — o Prisma não gera rollback automático.
+  - **Exceção:** `20261215120000_profile_areas_and_opportunities` troca `area` por `areas` e renomeia `JobPosting.companyId` para `ownerId`. Se nada novo foi gravado depois dela, restaure o backup feito no deploy (seção 8). Se já houver cadastros novos que precisam ficar, use o SQL abaixo. Ele **perde dados**: fica só a primeira área de cada perfil (e nenhuma, se ela não existia antes), e as oportunidades de profissionais e as sem valor são apagadas. Teste antes numa cópia do banco:
+    ```sql
+    begin;
+    delete from "JobPosting" where "ownerRole" = 'WORKER' or "salaryMinCents" is null;
+    alter table "Worker" add column "area" "ValueChainArea";
+    alter table "Company" add column "area" "ValueChainArea";
+    update "Worker" set "area" = "areas"[1] where "areas"[1]::text in
+      ('ENGENHARIA','PROJETOS','FABRICACAO','MONTAGEM','FORNECEDORES','TECNOLOGIA');
+    update "Company" set "area" = "areas"[1] where "areas"[1]::text in
+      ('ENGENHARIA','PROJETOS','FABRICACAO','MONTAGEM','FORNECEDORES','TECNOLOGIA');
+    alter table "Worker" drop column "areas", drop column "areaOther", drop column "segmentOther";
+    alter table "Company" drop column "areas", drop column "areaOther";
+    drop index "JobPosting_ownerRole_ownerId_idx";
+    alter table "JobPosting" drop column "ownerRole", drop column "kind",
+      alter column "salaryMinCents" set not null, alter column "salaryMaxCents" set not null;
+    alter table "JobPosting" rename column "ownerId" to "companyId";
+    create index "JobPosting_companyId_idx" on "JobPosting"("companyId");
+    drop type "JobPostingOwnerRole";
+    drop type "OpportunityKind";
+    delete from "_prisma_migrations"
+      where migration_name = '20261215120000_profile_areas_and_opportunities';
+    commit;
+    ```
+    Os valores novos dos enums de área e segmento continuam no banco (o Postgres não remove valor de enum). Perfis e projetos que já usem um deles precisam ser corrigidos à mão, porque a API antiga não os reconhece. Créditos e registros de desbloqueio não são tocados, mas quem pagou para desbloquear uma oportunidade apagada aqui perde o contato. Antes de rodar, liste esses casos e combine a devolução com cada pessoa (não há tela nem comando para devolver créditos; trate como caso de suporte):
+    ```sql
+    select u."workerId", u."creditsSpent", u."jobPostingId" from "JobUnlock" u
+    join "JobPosting" p on p.id = u."jobPostingId"
+    where p."ownerRole" = 'WORKER' or p."salaryMinCents" is null;
+    ```
 - **Se o problema for na integração Pix** (ex.: certificado expirado, credencial revogada), a aplicação continua funcionando para todo o resto (cadastro, vagas, moderação, desbloqueio de vagas já pagas) — apenas a compra de novos créditos fica indisponível. Comunique isso claramente no lugar de tirar o sistema inteiro do ar.
 - **Critério para reverter um deploy:** taxa de erro 5xx acima do normal por mais de alguns minutos, ou falha nos smoke tests pós-deploy (seção 5).
 
@@ -134,6 +163,31 @@ $C build eteronhub-api && $C build eteronhub-web
 $C run --rm --no-deps eteronhub-api ./node_modules/.bin/prisma migrate deploy
 $C up -d
 ```
+
+**Deploy que leva a migration `20261215120000_profile_areas_and_opportunities`:** ela renomeia e remove colunas, e os endpoints de vagas mudaram de lugar. A API antiga não funciona com o banco novo, e o site antigo não funciona com a API nova. Faça assim, com uma parada curta:
+
+```bash
+# 1. backup do banco, fora do repositório
+docker exec eteronhub-db pg_dump -U eteronhub -Fc eteronhub > ~/backup-eteronhub-$(date +%F-%H%M).dump
+# 2. guarda as imagens atuais, para poder voltar
+docker tag eteronhub-api:latest eteronhub-api:anterior
+docker tag eteronhub-web:latest eteronhub-web:anterior
+# 3. build das duas, para a parada durar só a migration
+$C build eteronhub-api && $C build eteronhub-web
+$C stop eteronhub-api
+$C run --rm --no-deps eteronhub-api ./node_modules/.bin/prisma migrate deploy
+$C up -d
+```
+
+Para reverter, veja a seção 6.
+
+**Fotos dos projetos:** sem as variáveis `STORAGE_*` no `.env`, as fotos ficam no volume `eteronhub_eteronhub-uploads`, servidas pela própria API em `https://eteronhub.com.br/api/uploads/`. Três cuidados:
+
+- O nginx do domínio precisa de `client_max_body_size 12m` no bloco de `/api/` (repositório `nginx-64.23.245.134`). Com o valor atual de `1M`, foto de celular é recusada com 413 antes de chegar à API.
+- O volume não entra no backup do banco. Inclua-o: `docker run --rm -v eteronhub_eteronhub-uploads:/dados:ro -v ~/backups:/saida alpine tar czf /saida/uploads-$(date +%F).tgz -C /dados .`
+- Para migrar para o Cloudflare R2, copie antes os arquivos do volume para o bucket e só depois preencha as `STORAGE_*`.
+
+Depois do deploy, entre com uma conta de teste, crie um projeto e envie uma foto de celular (acima de 1 MB). O smoke test não cobre isso.
 
 **Primeira instalação** (já feita uma vez): criar `deploy/vps/.env`, subir só o banco (`$C up -d eteronhub-db`), aplicar as migrations, rodar o seed do admin e dos pacotes de crédito com `$C run --rm --no-deps eteronhub-api node prisma/seed.ts` e então `$C up -d`.
 

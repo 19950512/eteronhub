@@ -31,9 +31,11 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         phone: true,
         bio: true,
         segments: true,
+        segmentOther: true,
         softwares: true,
         headline: true,
-        area: true,
+        areas: true,
+        areaOther: true,
         city: true,
         state: true,
         publicProfile: true,
@@ -44,33 +46,35 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
     });
     if (!worker) return null;
 
-    const [consents, wallet, payments, unlocks, projects] = await Promise.all([
-      this.consents("WORKER", workerId),
-      this.prisma.creditWallet.findUnique({
-        where: { workerId },
-        select: { id: true, balance: true, updatedAt: true },
-      }),
-      this.prisma.payment.findMany({
-        where: { workerId },
-        orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          amountCents: true,
-          creditsAmount: true,
-          status: true,
-          pixTxId: true,
-          createdAt: true,
-          expiresAt: true,
-          confirmedAt: true,
-        },
-      }),
-      this.prisma.jobUnlock.findMany({
-        where: { workerId },
-        orderBy: { unlockedAt: "asc" },
-        select: { jobPostingId: true, creditsSpent: true, unlockedAt: true },
-      }),
-      this.projects("WORKER", workerId),
-    ]);
+    const [consents, wallet, payments, unlocks, opportunities, projects] =
+      await Promise.all([
+        this.consents("WORKER", workerId),
+        this.prisma.creditWallet.findUnique({
+          where: { workerId },
+          select: { id: true, balance: true, updatedAt: true },
+        }),
+        this.prisma.payment.findMany({
+          where: { workerId },
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            amountCents: true,
+            creditsAmount: true,
+            status: true,
+            pixTxId: true,
+            createdAt: true,
+            expiresAt: true,
+            confirmedAt: true,
+          },
+        }),
+        this.prisma.jobUnlock.findMany({
+          where: { workerId },
+          orderBy: { unlockedAt: "asc" },
+          select: { jobPostingId: true, creditsSpent: true, unlockedAt: true },
+        }),
+        this.opportunities("WORKER", workerId),
+        this.projects("WORKER", workerId),
+      ]);
 
     const [transactions, unlockedJobs] = await Promise.all([
       wallet
@@ -95,10 +99,11 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         : null,
       movimentacoesDeCredito: transactions,
       pagamentosPix: payments,
-      vagasDesbloqueadas: unlocks.map((unlock) => ({
+      oportunidadesDesbloqueadas: unlocks.map((unlock) => ({
         ...unlock,
-        vaga: jobsById.get(unlock.jobPostingId) ?? null,
+        oportunidade: jobsById.get(unlock.jobPostingId) ?? null,
       })),
+      ...opportunities,
       projetos: projects,
     };
   }
@@ -119,7 +124,8 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
         website: true,
         description: true,
         services: true,
-        area: true,
+        areas: true,
+        areaOther: true,
         publicProfile: true,
         status: true,
         createdAt: true,
@@ -128,47 +134,54 @@ export class PrismaPersonalDataReader implements PersonalDataReader {
     });
     if (!company) return null;
 
-    const [consents, jobPostings, projects] = await Promise.all([
+    const [consents, opportunities, projects] = await Promise.all([
       this.consents("COMPANY", companyId),
-      this.prisma.jobPosting.findMany({
-        where: { companyId },
-        orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          requirements: true,
-          salaryMinCents: true,
-          salaryMaxCents: true,
-          location: true,
-          contactEmail: true,
-          contactPhone: true,
-          contactUrl: true,
-          unlockCost: true,
-          status: true,
-          rejectionReason: true,
-          publishedAt: true,
-          expiresAt: true,
-          createdAt: true,
-        },
-      }),
+      this.opportunities("COMPANY", companyId),
       this.projects("COMPANY", companyId),
     ]);
 
+    return {
+      cadastro: company,
+      consentimentos: consents,
+      ...opportunities,
+      projetos: projects,
+    };
+  }
+
+  private async opportunities(
+    role: ConsentSubjectRole,
+    ownerId: string,
+  ): Promise<{ oportunidadesPublicadas: unknown[]; decisoesDeModeracao: unknown[] }> {
+    const jobPostings = await this.prisma.jobPosting.findMany({
+      where: { ownerRole: role, ownerId },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        kind: true,
+        title: true,
+        description: true,
+        requirements: true,
+        salaryMinCents: true,
+        salaryMaxCents: true,
+        location: true,
+        contactEmail: true,
+        contactPhone: true,
+        contactUrl: true,
+        unlockCost: true,
+        status: true,
+        rejectionReason: true,
+        publishedAt: true,
+        expiresAt: true,
+        createdAt: true,
+      },
+    });
     // why: adminId fica de fora — identifica outra pessoa (o moderador).
     const decisions = await this.prisma.moderationDecision.findMany({
       where: { jobPostingId: { in: jobPostings.map((job) => job.id) } },
       orderBy: { decidedAt: "asc" },
       select: { jobPostingId: true, decision: true, reason: true, decidedAt: true },
     });
-
-    return {
-      cadastro: company,
-      consentimentos: consents,
-      vagas: jobPostings,
-      decisoesDeModeracao: decisions,
-      projetos: projects,
-    };
+    return { oportunidadesPublicadas: jobPostings, decisoesDeModeracao: decisions };
   }
 
   // why: as fotos vão como chaves do armazenamento — o arquivo JSON descreve o

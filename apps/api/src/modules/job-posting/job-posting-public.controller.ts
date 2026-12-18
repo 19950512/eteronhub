@@ -5,7 +5,11 @@ import { AuthTokenPayload } from "../../shared-kernel/application/auth-token-ser
 import { GetJobPostingDetailsForWorkerUseCase } from "../job-unlock/application/use-cases/get-job-posting-details-for-worker.use-case";
 import { GetPublicJobPostingDetailsUseCase } from "./application/use-cases/get-public-job-posting-details.use-case";
 import { ListPublicJobPostingsUseCase } from "./application/use-cases/list-public-job-postings.use-case";
-import { JobPostingPublicView, JobPostingUnlockedView } from "./domain/job-posting.entity";
+import {
+  JobPostingPublicView,
+  JobPostingUnlockedView,
+} from "./domain/job-posting.entity";
+import { parseOpportunityKind } from "./domain/opportunity-kind";
 
 @Controller("job-postings")
 export class JobPostingPublicController {
@@ -16,13 +20,19 @@ export class JobPostingPublicController {
   ) {}
 
   @Get()
-  async list(@Query("location") location?: string): Promise<JobPostingPublicView[]> {
-    return this.listPublicJobPostingsUseCase.execute(location ? { location } : undefined);
+  async list(
+    @Query("location") location?: string,
+    @Query("kind") kind?: string,
+  ): Promise<JobPostingPublicView[]> {
+    return this.listPublicJobPostingsUseCase.execute({
+      location: location || undefined,
+      kind: kind ? parseOpportunityKind(kind) : undefined,
+    });
   }
 
-  // OptionalJwtAuthGuard não bloqueia acesso anônimo — só anexa o usuário se
-  // um token válido de trabalhador estiver presente, para decidir entre a
-  // visão anonimizada e a visão desbloqueada (documento 3, seção 5).
+  // why: OptionalJwtAuthGuard não bloqueia acesso anônimo — só anexa o usuário
+  // se houver um token válido, para decidir entre a visão anonimizada e a
+  // desbloqueada (documento 3, seção 5).
   @Get(":id")
   @UseGuards(OptionalJwtAuthGuard)
   async detail(

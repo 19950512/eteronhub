@@ -13,9 +13,11 @@ export interface WorkerProfile {
   phone: string | null;
   bio: string | null;
   segments: string[];
+  segmentOther: string | null;
   softwares: WorkerSoftware[];
   headline: string | null;
-  area: string | null;
+  areas: string[];
+  areaOther: string | null;
   city: string | null;
   state: string | null;
   publicProfile: boolean;
@@ -26,9 +28,11 @@ export interface WorkerProfileInput {
   phone: string | null;
   bio: string | null;
   segments: string[];
+  segmentOther: string | null;
   softwares: WorkerSoftware[];
   headline: string | null;
-  area: string | null;
+  areas: string[];
+  areaOther: string | null;
   city: string | null;
   state: string | null;
   publicProfile: boolean;
@@ -47,7 +51,8 @@ export interface CompanyProfile {
   website: string | null;
   description: string | null;
   services: string[];
-  area: string | null;
+  areas: string[];
+  areaOther: string | null;
   publicProfile: boolean;
   createdAt: string;
 }
@@ -61,7 +66,8 @@ export interface CompanyProfileInput {
   website: string | null;
   description: string | null;
   services: string[];
-  area: string | null;
+  areas: string[];
+  areaOther: string | null;
   publicProfile: boolean;
 }
 

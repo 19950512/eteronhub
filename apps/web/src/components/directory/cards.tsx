@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { PublicCompany, PublicProfessional } from "../../lib/api/directory";
 import type { PublicProjectSummary } from "../../lib/api/projects";
 import {
+  areaSummary,
   COMPANY_SECTOR_LABELS,
   VALUE_CHAIN_AREA_LABELS,
 } from "../../lib/profile-options";
@@ -35,7 +36,7 @@ export function ProfessionalCard({
           <MapPin aria-hidden="true" />
           {professional.city}/{professional.state}
         </span>
-        <span>{VALUE_CHAIN_AREA_LABELS[professional.area] ?? professional.area}</span>
+        <span>{areaSummary(professional.areas, professional.areaOther)}</span>
       </div>
       {professional.bio && <p className="profile-card-excerpt">{professional.bio}</p>}
     </Link>
@@ -52,7 +53,7 @@ export function CompanyCard({ company }: { company: PublicCompany }): JSX.Elemen
         <div>
           <h3 className="profile-card-name">{company.name}</h3>
           <p className="profile-card-headline">
-            {VALUE_CHAIN_AREA_LABELS[company.area] ?? company.area}
+            {areaSummary(company.areas, company.areaOther)}
           </p>
         </div>
       </div>

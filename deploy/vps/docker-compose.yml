@@ -61,6 +61,14 @@ services:
       # why: o único salto confiável é o nginx-proxy, que já resolve o IP real
       # (CF-Connecting-IP) e manda X-Forwarded-For com um valor só.
       TRUST_PROXY_HOPS: "1"
+      # why: as fotos dos projetos ficam no volume abaixo enquanto não houver R2.
+      # Preencher as STORAGE_* no .env passa a usar o R2 (copie antes os arquivos).
+      # hazard: o nginx do domínio precisa de client_max_body_size 12m em /api/; com
+      # 1m, foto de celular volta 413 antes de chegar aqui.
+      LOCAL_UPLOADS_DIR: /data/uploads
+      API_PUBLIC_URL: https://eteronhub.com.br/api
+    volumes:
+      - eteronhub-uploads:/data/uploads
     depends_on:
       eteronhub-db:
         condition: service_healthy
@@ -85,6 +93,7 @@ services:
 
 volumes:
   eteronhub-db:
+  eteronhub-uploads:
 
 networks:
   internal:

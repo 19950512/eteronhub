@@ -13,7 +13,7 @@ export class GetWorkerProfileUseCase {
   async execute(workerId: string): Promise<WorkerProfileView> {
     const worker = await this.workerRepository.findById(workerId);
     if (!worker) {
-      throw new WorkerNotFoundError(`Trabalhador não encontrado: ${workerId}`);
+      throw new WorkerNotFoundError(`Profissional não encontrado: ${workerId}`);
     }
     return worker.toProfileView();
   }

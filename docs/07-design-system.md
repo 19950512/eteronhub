@@ -1,4 +1,4 @@
-# Eteron Hub — Design System
+# EteronHub — Design System
 
 Guia visual e de front-end do `apps/web`. A vitrine viva, com todos os componentes
 renderizados, fica em **`/design-system`** (fora do índice dos buscadores).
@@ -36,9 +36,10 @@ renderizados, fica em **`/design-system`** (fora do índice dos buscadores).
 | `src/styles/sections.css`       | Composições de página: home (`intro`, `block`, `trades`, `how`, `closing`), lista de vagas, auth, vaga, Pix                         |
 | `src/styles/directory.css`      | Diretório, vitrine e painel de projetos: filtros, `profile-card`, `project-card`, galeria, `ecosystem-card` da home                 |
 | `src/styles/utilities.css`      | `stack*` / `cluster*` — **importado por último** para vencer o `display` dos componentes                                            |
-| `src/components/ui/`            | `Alert`, `Field`, `PageHeader`, `EmptyState`, `Spinner`/`PageLoading`, `StatusBadge`                                                |
+| `src/components/ui/`            | `Alert`, `Field`, `PageHeader`, `EmptyState`, `Spinner`/`PageLoading`, `StatusBadge`, `PasswordInput`, `ShareButton`                |
 | `src/components/brand/logo.tsx` | `Logo` e `LogoMark`                                                                                                                 |
-| `src/components/jobs/`          | `JobCard`, `JobCardSkeleton`, `JobResults`, `JobBoard`                                                                              |
+| `src/components/opportunities/` | `OpportunityCard`, `OpportunityResults`, `OpportunityBoard`, `OpportunityForm` e a gestão (`OpportunityManager`)                    |
+| `src/components/dashboard/`     | "Meu painel": `WelcomeCard` (boas-vindas e barra de perfil completo), `OpportunitySummary`, `ShortcutCards`                         |
 | `src/assets/images/index.ts`    | Fotos do setor, com texto alternativo e crédito                                                                                     |
 
 Regra de ouro: **não use cores hexadecimais nem medidas soltas em componentes.** Use
@@ -68,12 +69,12 @@ btn-danger-outline | btn-on-dark`, tamanhos `btn-sm | btn-lg`, `btn-block`. Um
 - **Cards:** `card`, `card-interactive` (links), `card-inverse` (destaque escuro),
   `card-section` (divisão interna). Use só para blocos de ação (formulários, saldo,
   pacotes); listagens usam `job-list` / `job-row`.
-- **Status de vaga:** sempre `<StatusBadge status={...} />` — o mapeamento fica em
+- **Status de oportunidade:** sempre `<StatusBadge status={...} />` — o mapeamento fica em
   `lib/format.ts`.
 - **Formulários:** `<Field id label hint optional>` envolvendo o `input`; agrupe com
   `fieldset.fieldset` + `legend.fieldset-legend`; dois campos lado a lado com
   `field-row`; prefixos (R$, ícone) com `input-group`.
-- **Carregamento:** prefira skeletons (`skeleton`, `JobCardSkeleton`) a textos de
+- **Carregamento:** prefira skeletons (`skeleton`, `OpportunityCardSkeleton`) a textos de
   "Carregando...". Para telas inteiras, `<PageLoading />`.
 - **Vazio e erro:** `<EmptyState>` explica o porquê e oferece o próximo passo;
   erros usam `<Alert tone="error">` (anuncia para leitores de tela).
@@ -88,8 +89,8 @@ btn-danger-outline | btn-on-dark`, tamanhos `btn-sm | btn-lg`, `btn-block`. Um
 
 ## PWA / Web App
 
-- `src/app/manifest.ts` → `/manifest.webmanifest` (standalone, atalhos para Vagas,
-  Painel e Créditos).
+- `src/app/manifest.ts` → `/manifest.webmanifest` (standalone, atalhos para
+  Oportunidades, Painel e Créditos).
 - Ícones: `src/app/icon.svg` (favicon vetorial), `src/app/favicon.ico`,
   `src/app/apple-icon.png`, e `public/icons/` (192, 512 e 512 maskable). O desenho
   do `LogoMark` e do `icon.svg` deve ser idêntico; se mudar a marca, regere os PNGs a

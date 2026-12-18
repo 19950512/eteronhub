@@ -23,12 +23,15 @@ import {
   PublicProjectDetail,
 } from "../../lib/api/projects";
 import {
+  areaLabels,
+  areaSummary,
   COMPANY_SECTOR_LABELS,
+  segmentLabels,
   VALUE_CHAIN_AREA_LABELS,
-  WORKER_SEGMENT_LABELS,
 } from "../../lib/profile-options";
 import { Alert } from "../ui/alert";
 import { EmptyState } from "../ui/empty-state";
+import { ShareButton } from "../ui/share-button";
 import { PageLoading } from "../ui/spinner";
 import { initials, ProjectCard } from "./cards";
 import { useDebouncedFetch } from "./use-debounced-fetch";
@@ -111,6 +114,28 @@ export function ProfessionalProfile(): JSX.Element {
   );
 }
 
+function AreaSection({
+  areas,
+  areaOther,
+}: {
+  areas: string[];
+  areaOther: string | null;
+}) {
+  if (areas.length < 2) return null;
+  return (
+    <section className="profile-section">
+      <h2>Áreas de atuação</h2>
+      <div className="cluster">
+        {areaLabels(areas, areaOther).map((area) => (
+          <span key={area} className="chip">
+            {area}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function ProfessionalBody({ professional }: { professional: PublicProfessional }) {
   return (
     <>
@@ -120,7 +145,7 @@ function ProfessionalBody({ professional }: { professional: PublicProfessional }
         </span>
         <div className="stack-sm">
           <span className="eyebrow">
-            {VALUE_CHAIN_AREA_LABELS[professional.area] ?? professional.area}
+            {areaSummary(professional.areas, professional.areaOther)}
           </span>
           <h1>{professional.name}</h1>
           <p style={{ fontSize: "var(--text-lg)" }}>{professional.headline}</p>
@@ -131,11 +156,19 @@ function ProfessionalBody({ professional }: { professional: PublicProfessional }
             </span>
             <span>
               <CalendarDays aria-hidden="true" />
-              No Eteron Hub desde {memberSince(professional.memberSince)}
+              No EteronHub desde {memberSince(professional.memberSince)}
             </span>
+          </div>
+          <div>
+            <ShareButton
+              path={`/profissionais/${professional.id}`}
+              title={`${professional.name} no EteronHub`}
+            />
           </div>
         </div>
       </header>
+
+      <AreaSection areas={professional.areas} areaOther={professional.areaOther} />
 
       {professional.bio && (
         <section className="profile-section">
@@ -150,18 +183,20 @@ function ProfessionalBody({ professional }: { professional: PublicProfessional }
         <section className="profile-section">
           <h2>Segmentos de atuação</h2>
           <div className="cluster">
-            {professional.segments.map((segment) => (
-              <span key={segment} className="chip">
-                {WORKER_SEGMENT_LABELS[segment] ?? segment}
-              </span>
-            ))}
+            {segmentLabels(professional.segments, professional.segmentOther).map(
+              (segment) => (
+                <span key={segment} className="chip">
+                  {segment}
+                </span>
+              ),
+            )}
           </div>
         </section>
       )}
 
       {professional.softwares.length > 0 && (
         <section className="profile-section">
-          <h2>Softwares</h2>
+          <h2>Sistemas utilizados</h2>
           <div className="cluster">
             {professional.softwares.map((software) => (
               <span key={software.name} className="chip chip-primary">
@@ -211,9 +246,7 @@ function CompanyBody({ company }: { company: PublicCompany }) {
           <Building2 size={32} />
         </span>
         <div className="stack-sm">
-          <span className="eyebrow">
-            {VALUE_CHAIN_AREA_LABELS[company.area] ?? company.area}
-          </span>
+          <span className="eyebrow">{areaSummary(company.areas, company.areaOther)}</span>
           <h1>{company.name}</h1>
           <div className="profile-card-meta">
             <span>
@@ -228,11 +261,19 @@ function CompanyBody({ company }: { company: PublicCompany }) {
             )}
             <span>
               <CalendarDays aria-hidden="true" />
-              No Eteron Hub desde {memberSince(company.memberSince)}
+              No EteronHub desde {memberSince(company.memberSince)}
             </span>
+          </div>
+          <div>
+            <ShareButton
+              path={`/empresas/${company.id}`}
+              title={`${company.name} no EteronHub`}
+            />
           </div>
         </div>
       </header>
+
+      <AreaSection areas={company.areas} areaOther={company.areaOther} />
 
       <section className="profile-section">
         <h2>Sobre a empresa</h2>
@@ -323,6 +364,9 @@ function ProjectBody({ project }: { project: PublicProjectDetail }) {
             <span>
               por <Link href={ownerHref}>{project.owner.name}</Link>
             </span>
+          </div>
+          <div>
+            <ShareButton path={`/projetos/${project.id}`} title={project.title} />
           </div>
         </div>
       </header>

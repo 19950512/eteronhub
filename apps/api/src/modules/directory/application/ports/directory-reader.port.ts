@@ -9,19 +9,20 @@ export interface DirectoryFilter {
   pageSize: number;
 }
 
-// invariant: só dados que o titular escolheu mostrar ao ligar o perfil
-// público. CPF, e-mail e telefone do trabalhador nunca entram aqui; da
-// empresa, nem CNPJ nem contato (WhatsApp, site) — o contato só sai pelo
-// desbloqueio pago de uma vaga (docs/01, anonimato da empresa).
+// invariant: só dados que o titular escolheu mostrar ao ligar o perfil público.
+// invariant: CPF, e-mail e telefone do profissional nunca entram aqui.
+// invariant: CNPJ, WhatsApp e site da empresa também não; contato só sai no desbloqueio pago (docs/01).
 export interface PublicProfessional {
   id: string;
   name: string;
   headline: string;
-  area: ValueChainArea;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   city: string;
   state: string;
   bio: string | null;
   segments: string[];
+  segmentOther: string | null;
   softwares: { name: string; version: string | null }[];
   memberSince: Date;
 }
@@ -30,7 +31,8 @@ export interface PublicCompany {
   id: string;
   name: string;
   sector: string | null;
-  area: ValueChainArea;
+  areas: ValueChainArea[];
+  areaOther: string | null;
   city: string;
   state: string;
   description: string;

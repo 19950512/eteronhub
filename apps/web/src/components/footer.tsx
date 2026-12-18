@@ -21,10 +21,10 @@ export function Footer(): JSX.Element {
             <h2 className="footer-title">Profissionais</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/vagas">Buscar oportunidades</Link>
+                <Link href="/oportunidades">Buscar oportunidades</Link>
               </li>
               <li>
-                <Link href="/cadastro/trabalhador">Criar meu perfil</Link>
+                <Link href="/cadastro/profissional">Criar meu perfil</Link>
               </li>
               <li>
                 <Link href="/painel/creditos">Comprar créditos</Link>
@@ -38,7 +38,7 @@ export function Footer(): JSX.Element {
                 <Link href="/cadastro/empresa">Cadastrar minha empresa</Link>
               </li>
               <li>
-                <Link href="/empresa/vagas/nova">Divulgar uma oportunidade</Link>
+                <Link href="/empresa/oportunidades/nova">Divulgar uma oportunidade</Link>
               </li>
               <li>
                 <Link href="/login">Entrar</Link>
@@ -49,7 +49,7 @@ export function Footer(): JSX.Element {
             <h2 className="footer-title">Institucional</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/sobre">Sobre o Eteron Hub</Link>
+                <Link href="/sobre">Sobre o EteronHub</Link>
               </li>
               <li>
                 <Link href="/termos-de-uso">Termos de Uso</Link>
@@ -65,7 +65,7 @@ export function Footer(): JSX.Element {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} Eteron Hub. Todos os direitos reservados.
+            © {new Date().getFullYear()} EteronHub. Todos os direitos reservados.
           </span>
         </div>
       </div>

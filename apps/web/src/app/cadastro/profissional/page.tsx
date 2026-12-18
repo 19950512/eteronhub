@@ -1,22 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { marketImages } from "../../../assets/images";
 import { AuthShell } from "../../../components/auth/auth-shell";
-import { Alert } from "../../../components/ui/alert";
 import {
   EMPTY_LEGAL_CONSENT,
   LegalConsentFields,
 } from "../../../components/legal/legal-consent-fields";
+import { Alert } from "../../../components/ui/alert";
 import { Field } from "../../../components/ui/field";
+import { PasswordInput } from "../../../components/ui/password-input";
 import { Spinner } from "../../../components/ui/spinner";
 import { registerWorker } from "../../../lib/api/auth";
 import { ApiRequestError } from "../../../lib/api/client";
+import { useEnterAfterSignup } from "../../../lib/auth/use-enter-account";
 
-export default function RegisterWorkerPage(): JSX.Element {
-  const router = useRouter();
+export default function RegisterProfessionalPage(): JSX.Element {
+  const enterAfterSignup = useEnterAfterSignup();
   const [form, setForm] = useState({ cpf: "", nome: "", email: "", password: "" });
   const [consent, setConsent] = useState(EMPTY_LEGAL_CONSENT);
   const [error, setError] = useState<string | null>(null);
@@ -28,35 +29,35 @@ export default function RegisterWorkerPage(): JSX.Element {
     setError(null);
     try {
       await registerWorker({ ...form, ...consent });
-      router.push("/login?cadastro=trabalhador");
+      await enterAfterSignup("WORKER", { email: form.email, password: form.password });
     } catch (err) {
       setError(
         err instanceof ApiRequestError
           ? err.message
-          : "Não foi possível cadastrar o trabalhador",
+          : "Não foi possível criar seu perfil. Confira sua conexão e tente de novo.",
       );
-    } finally {
       setSubmitting(false);
     }
   }
 
   return (
     <AuthShell
-      image={marketImages.grindingSparks}
-      headline="Seu lugar no mundo da estrutura metálica."
-      description="Independentemente da sua especialidade ou do momento da sua carreira, o Eteron Hub é um espaço para apresentar seu trabalho, construir conexões e descobrir novas possibilidades."
+      image={marketImages.beamLift}
+      headline="Seu conhecimento e sua experiência merecem ser conhecidos."
+      description="Independentemente da sua especialidade ou do momento da sua carreira, o EteronHub é um espaço para apresentar seu trabalho, construir conexões e descobrir novas possibilidades."
       highlights={[
-        "Apresente sua experiência e especialidades",
-        "Busque oportunidades sem precisar de cadastro",
-        "Contato direto com a empresa",
+        "Apresente sua experiência e suas especialidades.",
+        "Compartilhe seus projetos e trabalhos.",
+        "Seja encontrado por empresas e parceiros.",
+        "Descubra novas oportunidades profissionais.",
       ]}
     >
       <div className="auth-card-header">
         <span className="eyebrow">Para profissionais</span>
         <h1>Crie seu perfil profissional</h1>
         <p className="text-muted">
-          Faça parte de quem projeta, fabrica, monta e constrói em aço. Com o perfil, você
-          também desbloqueia o contato das empresas nas vagas.
+          Construa sua presença no setor e faça parte de quem projeta, fabrica, monta e
+          constrói em aço.
         </p>
       </div>
       <form className="form" onSubmit={handleSubmit}>
@@ -69,12 +70,13 @@ export default function RegisterWorkerPage(): JSX.Element {
             onChange={(e) => setForm({ ...form, nome: e.target.value })}
           />
         </Field>
-        <Field id="cpf" label="CPF">
+        <Field id="cpf" label="CPF" hint="Só para identificar a conta. Nunca é exibido.">
           <input
             id="cpf"
             inputMode="numeric"
             autoComplete="off"
             placeholder="000.000.000-00"
+            aria-describedby="cpf-hint"
             required
             value={form.cpf}
             onChange={(e) => setForm({ ...form, cpf: e.target.value })}
@@ -92,9 +94,8 @@ export default function RegisterWorkerPage(): JSX.Element {
           />
         </Field>
         <Field id="password" label="Senha" hint="Mínimo de 8 caracteres">
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             aria-describedby="password-hint"
             minLength={8}
@@ -122,7 +123,7 @@ export default function RegisterWorkerPage(): JSX.Element {
         </button>
       </form>
       <p className="text-sm text-muted text-center">
-        Já tem conta? <Link href="/login">Entrar</Link>
+        Já faz parte do EteronHub? <Link href="/login">Entrar</Link>
       </p>
     </AuthShell>
   );

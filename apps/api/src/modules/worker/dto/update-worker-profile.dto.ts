@@ -8,6 +8,8 @@ import {
   MaxLength,
   ValidateNested,
 } from "class-validator";
+import { OTHER_OPTION_MAX_LENGTH } from "../../../shared-kernel/domain/other-option";
+import { VALUE_CHAIN_AREAS } from "../../../shared-kernel/domain/value-chain-area";
 
 export class WorkerSoftwareDto {
   @IsString()
@@ -33,9 +35,14 @@ export class UpdateWorkerProfileDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(10)
+  @ArrayMaxSize(15)
   @IsString({ each: true })
   segments?: string[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(OTHER_OPTION_MAX_LENGTH)
+  segmentOther?: string | null;
 
   @IsOptional()
   @IsArray()
@@ -50,8 +57,15 @@ export class UpdateWorkerProfileDto {
   headline?: string | null;
 
   @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(VALUE_CHAIN_AREAS.length)
+  @IsString({ each: true })
+  areas?: string[];
+
+  @IsOptional()
   @IsString()
-  area?: string | null;
+  @MaxLength(OTHER_OPTION_MAX_LENGTH)
+  areaOther?: string | null;
 
   @IsOptional()
   @IsString()

@@ -1,6 +1,10 @@
-import { JobPostingRepository, JobPostingFilter } from "../../../job-posting/application/ports/job-posting-repository.port";
+import {
+  JobPostingRepository,
+  JobPostingFilter,
+} from "../../../job-posting/application/ports/job-posting-repository.port";
 import { ContactInfo } from "../../../job-posting/domain/contact-info.vo";
 import { JobPosting } from "../../../job-posting/domain/job-posting.entity";
+import { JobPostingOwner } from "../../../job-posting/domain/job-posting-owner";
 import { SalaryRange } from "../../../job-posting/domain/salary-range.vo";
 import { CreditAmount } from "../../../../shared-kernel/domain/credit-amount.vo";
 import { ModerationDecision } from "../../domain/moderation-decision.entity";
@@ -20,8 +24,10 @@ class InMemoryJobPostingRepository implements JobPostingRepository {
     return this.jobPostings.find((j) => j.id === id) ?? null;
   }
 
-  async findByCompany(companyId: string): Promise<JobPosting[]> {
-    return this.jobPostings.filter((j) => j.companyId === companyId);
+  async delete(): Promise<void> {}
+
+  async findByOwner(owner: JobPostingOwner): Promise<JobPosting[]> {
+    return this.jobPostings.filter((j) => j.isOwnedBy(owner));
   }
 
   async findPublished(_filter?: JobPostingFilter): Promise<JobPosting[]> {
@@ -33,7 +39,9 @@ class InMemoryJobPostingRepository implements JobPostingRepository {
   }
 
   async findExpiredPublished(now: Date): Promise<JobPosting[]> {
-    return this.jobPostings.filter((j) => j.status === "PUBLISHED" && j.expiresAt !== null && j.expiresAt <= now);
+    return this.jobPostings.filter(
+      (j) => j.status === "PUBLISHED" && j.expiresAt !== null && j.expiresAt <= now,
+    );
   }
 }
 
@@ -50,16 +58,19 @@ class InMemoryModerationDecisionRepository implements ModerationDecisionReposito
 }
 
 function createSubmittedJobPosting(): JobPosting {
-  const jobPosting = JobPosting.create({
-    companyId: "company-1",
-    title: "Analista de Dados",
-    description: "Descrição",
-    requirements: "SQL, Python",
-    salaryRange: SalaryRange.create(400000, 600000),
-    location: "Remoto",
-    contactInfo: ContactInfo.create({ email: "vagas@empresa.com" }),
-    unlockCost: CreditAmount.of(15),
-  });
+  const jobPosting = JobPosting.create(
+    { role: "COMPANY", id: "company-1" },
+    {
+      kind: "JOB",
+      title: "Analista de Dados",
+      description: "Descrição",
+      requirements: "SQL, Python",
+      salaryRange: SalaryRange.create(400000, 600000),
+      location: "Remoto",
+      contactInfo: ContactInfo.create({ email: "vagas@empresa.com" }),
+      unlockCost: CreditAmount.of(15),
+    },
+  );
   jobPosting.submitForModeration();
   return jobPosting;
 }
@@ -71,7 +82,10 @@ describe("ApproveJobPostingUseCase", () => {
     const jobPosting = createSubmittedJobPosting();
     await jobPostingRepository.save(jobPosting);
 
-    const useCase = new ApproveJobPostingUseCase(jobPostingRepository, moderationDecisionRepository);
+    const useCase = new ApproveJobPostingUseCase(
+      jobPostingRepository,
+      moderationDecisionRepository,
+    );
     await useCase.execute(jobPosting.id, "admin-1");
 
     const saved = await jobPostingRepository.findById(jobPosting.id);
@@ -89,12 +103,17 @@ describe("RejectJobPostingUseCase", () => {
     const jobPosting = createSubmittedJobPosting();
     await jobPostingRepository.save(jobPosting);
 
-    const useCase = new RejectJobPostingUseCase(jobPostingRepository, moderationDecisionRepository);
+    const useCase = new RejectJobPostingUseCase(
+      jobPostingRepository,
+      moderationDecisionRepository,
+    );
     await useCase.execute(jobPosting.id, "admin-1", "Faltam informações sobre o salário");
 
     const saved = await jobPostingRepository.findById(jobPosting.id);
     expect(saved?.status).toBe("REJECTED");
     expect(moderationDecisionRepository.decisions[0].decision).toBe("REJECTED");
-    expect(moderationDecisionRepository.decisions[0].reason).toBe("Faltam informações sobre o salário");
+    expect(moderationDecisionRepository.decisions[0].reason).toBe(
+      "Faltam informações sobre o salário",
+    );
   });
 });

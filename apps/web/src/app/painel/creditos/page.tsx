@@ -139,11 +139,11 @@ function BuyCredits(): JSX.Element {
               </span>
               <h1>Pagamento confirmado!</h1>
               <p className="text-muted">
-                Seus créditos já estão na carteira. Bora desbloquear vagas?
+                Seus créditos já estão na carteira. Que tal ver as oportunidades abertas?
               </p>
               <div className="stack" style={{ width: "100%" }}>
-                <Link href="/vagas" className="btn btn-primary btn-lg btn-block">
-                  Ver vagas
+                <Link href="/oportunidades" className="btn btn-primary btn-lg btn-block">
+                  Ver oportunidades
                 </Link>
                 <Link href="/painel" className="btn btn-secondary btn-block">
                   Ir para o painel

@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type Role = "COMPANY" | "WORKER" | "ADMIN";
 
@@ -28,8 +36,11 @@ function decodeTokenPayload(token: string): AuthTokenPayload | null {
   try {
     const [, payloadBase64] = token.split(".");
     const json = atob(payloadBase64.replace(/-/g, "+").replace(/_/g, "/"));
-    const decoded = JSON.parse(json) as Partial<AuthTokenPayload>;
+    const decoded = JSON.parse(json) as Partial<AuthTokenPayload> & { exp?: number };
     if (!decoded.subject || !decoded.role) return null;
+    // why: o token vence em 1 dia; guardar um vencido abriria o painel com erro de
+    // token em vez de levar a pessoa de volta para o login.
+    if (decoded.exp && decoded.exp * 1000 <= Date.now()) return null;
     return { subject: decoded.subject, role: decoded.role };
   } catch {
     return null;

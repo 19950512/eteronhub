@@ -20,6 +20,7 @@ export interface JobUnlockWriteResult {
  */
 // invariant: o saldo nunca fica negativo nem perde atualização, inclusive com
 // desbloqueios de vagas diferentes ou recargas concorrentes na mesma carteira.
+// invariant: só debita se a oportunidade ainda estiver publicada no momento da escrita.
 export interface JobUnlockWriter {
   unlock(input: UnlockWriteInput): Promise<JobUnlockWriteResult>;
 }

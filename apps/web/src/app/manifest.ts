@@ -29,9 +29,9 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Buscar vagas",
-        short_name: "Vagas",
-        url: "/vagas",
+        name: "Buscar oportunidades",
+        short_name: "Oportunidades",
+        url: "/oportunidades",
         icons: [{ src: "/icons/shortcut-96.png", sizes: "96x96", type: "image/png" }],
       },
       {

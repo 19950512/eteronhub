@@ -1,17 +1,28 @@
 import { CreditAmount } from "../../../../shared-kernel/domain/credit-amount.vo";
 import { CreditWalletRepository } from "../../../credit/application/ports/credit-wallet-repository.port";
-import { CreditWallet, InsufficientCreditsError } from "../../../credit/domain/credit-wallet.entity";
+import {
+  CreditWallet,
+  InsufficientCreditsError,
+} from "../../../credit/domain/credit-wallet.entity";
 import {
   JobPostingFilter,
   JobPostingRepository,
 } from "../../../job-posting/application/ports/job-posting-repository.port";
 import { ContactInfo } from "../../../job-posting/domain/contact-info.vo";
 import { JobPosting } from "../../../job-posting/domain/job-posting.entity";
+import { JobPostingOwner } from "../../../job-posting/domain/job-posting-owner";
 import { SalaryRange } from "../../../job-posting/domain/salary-range.vo";
 import { JobUnlock } from "../../domain/job-unlock.entity";
-import { JobPostingNotAvailableForUnlockError } from "../errors";
+import {
+  CannotUnlockOwnJobPostingError,
+  JobPostingNotAvailableForUnlockError,
+} from "../errors";
 import { JobUnlockRepository } from "../ports/job-unlock-repository.port";
-import { JobUnlockWriteResult, JobUnlockWriter, UnlockWriteInput } from "../ports/job-unlock-writer.port";
+import {
+  JobUnlockWriteResult,
+  JobUnlockWriter,
+  UnlockWriteInput,
+} from "../ports/job-unlock-writer.port";
 import { UnlockJobPostingUseCase } from "./unlock-job-posting.use-case";
 
 class InMemoryJobPostingRepository implements JobPostingRepository {
@@ -26,8 +37,10 @@ class InMemoryJobPostingRepository implements JobPostingRepository {
     return this.jobPostings.find((j) => j.id === id) ?? null;
   }
 
-  async findByCompany(companyId: string): Promise<JobPosting[]> {
-    return this.jobPostings.filter((j) => j.companyId === companyId);
+  async delete(): Promise<void> {}
+
+  async findByOwner(owner: JobPostingOwner): Promise<JobPosting[]> {
+    return this.jobPostings.filter((j) => j.isOwnedBy(owner));
   }
 
   async findPublished(_filter?: JobPostingFilter): Promise<JobPosting[]> {
@@ -76,12 +89,19 @@ class JobUnlockStore {
 class InMemoryJobUnlockRepository implements JobUnlockRepository {
   constructor(private readonly store: JobUnlockStore) {}
 
-  async findByWorkerAndJobPosting(workerId: string, jobPostingId: string): Promise<JobUnlock | null> {
+  async findByWorkerAndJobPosting(
+    workerId: string,
+    jobPostingId: string,
+  ): Promise<JobUnlock | null> {
     return this.store.unlocks.get(this.store.key(workerId, jobPostingId)) ?? null;
   }
 
   async findByWorker(workerId: string): Promise<JobUnlock[]> {
     return [...this.store.unlocks.values()].filter((u) => u.workerId === workerId);
+  }
+
+  async existsForJobPosting(jobPostingId: string): Promise<boolean> {
+    return [...this.store.unlocks.values()].some((u) => u.jobPostingId === jobPostingId);
   }
 }
 
@@ -111,7 +131,10 @@ class InMemoryJobUnlockWriter implements JobUnlockWriter {
     return current;
   }
 
-  private async doUnlock(key: string, input: UnlockWriteInput): Promise<JobUnlockWriteResult> {
+  private async doUnlock(
+    key: string,
+    input: UnlockWriteInput,
+  ): Promise<JobUnlockWriteResult> {
     const existing = this.store.unlocks.get(key);
     if (existing) {
       return { jobUnlock: existing, alreadyExisted: true };
@@ -131,10 +154,15 @@ class InMemoryJobUnlockWriter implements JobUnlockWriter {
   }
 }
 
-function publishedJobPosting(input: { id: string; unlockCost: number }): JobPosting {
+function publishedJobPosting(input: {
+  id: string;
+  unlockCost: number;
+  owner?: JobPostingOwner;
+}): JobPosting {
   return JobPosting.restore({
     id: input.id,
-    companyId: "company-1",
+    owner: input.owner ?? { role: "COMPANY", id: "company-1" },
+    kind: "JOB",
     title: "Vaga de teste",
     description: "Descrição",
     requirements: "Requisitos",
@@ -156,7 +184,11 @@ function setup(jobPostings: JobPosting[]) {
   const store = new JobUnlockStore();
   const jobUnlockRepository = new InMemoryJobUnlockRepository(store);
   const jobUnlockWriter = new InMemoryJobUnlockWriter(store, creditWalletRepository);
-  const useCase = new UnlockJobPostingUseCase(jobUnlockRepository, jobUnlockWriter, jobPostingRepository);
+  const useCase = new UnlockJobPostingUseCase(
+    jobUnlockRepository,
+    jobUnlockWriter,
+    jobPostingRepository,
+  );
   return { jobPostingRepository, creditWalletRepository, jobUnlockRepository, useCase };
 }
 
@@ -208,7 +240,10 @@ describe("UnlockJobPostingUseCase", () => {
 
     // Exatamente uma das duas chamadas "ganhou" a corrida e debitou; a outra
     // recebeu o resultado já existente.
-    expect([resultA.alreadyUnlocked, resultB.alreadyUnlocked].sort()).toEqual([false, true]);
+    expect([resultA.alreadyUnlocked, resultB.alreadyUnlocked].sort()).toEqual([
+      false,
+      true,
+    ]);
 
     const finalWallet = await creditWalletRepository.findByWorkerId("worker-1");
     expect(finalWallet?.balance.value).toBe(0); // 10 - 10, nunca 10 - 20
@@ -222,11 +257,37 @@ describe("UnlockJobPostingUseCase", () => {
     wallet.credit(CreditAmount.of(5));
     await creditWalletRepository.save(wallet);
 
-    await expect(useCase.execute("worker-1", "job-1")).rejects.toThrow(InsufficientCreditsError);
+    await expect(useCase.execute("worker-1", "job-1")).rejects.toThrow(
+      InsufficientCreditsError,
+    );
 
     const finalWallet = await creditWalletRepository.findByWorkerId("worker-1");
     expect(finalWallet?.balance.value).toBe(5);
-    expect(await jobUnlockRepository.findByWorkerAndJobPosting("worker-1", "job-1")).toBeNull();
+    expect(
+      await jobUnlockRepository.findByWorkerAndJobPosting("worker-1", "job-1"),
+    ).toBeNull();
+  });
+
+  it("não cobra créditos de quem publicou a própria oportunidade", async () => {
+    const jobPosting = publishedJobPosting({
+      id: "job-1",
+      unlockCost: 10,
+      owner: { role: "WORKER", id: "worker-1" },
+    });
+    const { creditWalletRepository, useCase, jobUnlockRepository } = setup([jobPosting]);
+
+    const wallet = CreditWallet.openFor("worker-1");
+    wallet.credit(CreditAmount.of(10));
+    await creditWalletRepository.save(wallet);
+
+    await expect(useCase.execute("worker-1", "job-1")).rejects.toThrow(
+      CannotUnlockOwnJobPostingError,
+    );
+    const finalWallet = await creditWalletRepository.findByWorkerId("worker-1");
+    expect(finalWallet?.balance.value).toBe(10);
+    expect(
+      await jobUnlockRepository.findByWorkerAndJobPosting("worker-1", "job-1"),
+    ).toBeNull();
   });
 
   it("rejeita o desbloqueio de uma vaga que não está publicada", async () => {
@@ -238,7 +299,9 @@ describe("UnlockJobPostingUseCase", () => {
     wallet.credit(CreditAmount.of(10));
     await creditWalletRepository.save(wallet);
 
-    await expect(useCase.execute("worker-1", "job-1")).rejects.toThrow(JobPostingNotAvailableForUnlockError);
+    await expect(useCase.execute("worker-1", "job-1")).rejects.toThrow(
+      JobPostingNotAvailableForUnlockError,
+    );
   });
 
   it("continua servindo um desbloqueio já existente mesmo depois da vaga ser encerrada (regra 22)", async () => {

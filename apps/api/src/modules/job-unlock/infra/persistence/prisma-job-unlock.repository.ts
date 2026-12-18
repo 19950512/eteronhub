@@ -9,7 +9,10 @@ import { JobUnlock } from "../../domain/job-unlock.entity";
 export class PrismaJobUnlockRepository implements JobUnlockRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByWorkerAndJobPosting(workerId: string, jobPostingId: string): Promise<JobUnlock | null> {
+  async findByWorkerAndJobPosting(
+    workerId: string,
+    jobPostingId: string,
+  ): Promise<JobUnlock | null> {
     const record = await this.prisma.jobUnlock.findUnique({
       where: { workerId_jobPostingId: { workerId, jobPostingId } },
     });
@@ -22,6 +25,11 @@ export class PrismaJobUnlockRepository implements JobUnlockRepository {
       orderBy: { unlockedAt: "desc" },
     });
     return records.map((record) => this.toDomain(record));
+  }
+
+  async existsForJobPosting(jobPostingId: string): Promise<boolean> {
+    const count = await this.prisma.jobUnlock.count({ where: { jobPostingId } });
+    return count > 0;
   }
 
   private toDomain(record: JobUnlockRecord): JobUnlock {

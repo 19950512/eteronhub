@@ -46,7 +46,7 @@ export class RegisterWorkerUseCase {
 
     if (await this.workerRepository.existsByCpf(cpf)) {
       throw new CpfAlreadyRegisteredError(
-        `Já existe um trabalhador cadastrado com o CPF ${cpf.format()}`,
+        `Já existe um profissional cadastrado com o CPF ${cpf.format()}`,
       );
     }
     if (await this.workerRepository.existsByEmail(email)) {

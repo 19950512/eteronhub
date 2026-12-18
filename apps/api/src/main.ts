@@ -20,7 +20,14 @@ async function bootstrap(): Promise<void> {
   app.enableCors({ origin: env.corsOrigins });
   const storage = loadObjectStorageConfig();
   if (storage.kind === "local") {
-    app.useStaticAssets(storage.root, { prefix: LOCAL_UPLOADS_ROUTE });
+    // why: a chave de cada foto nunca se repete, então o conteúdo pode ficar em
+    // cache para sempre — mesmo cabeçalho do S3ObjectStorage.
+    app.useStaticAssets(storage.root, {
+      prefix: LOCAL_UPLOADS_ROUTE,
+      immutable: true,
+      maxAge: "365d",
+      index: false,
+    });
   }
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new DomainErrorFilter());

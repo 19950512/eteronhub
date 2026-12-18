@@ -15,11 +15,13 @@ const PROFESSIONAL_SELECT = {
   id: true,
   nome: true,
   headline: true,
-  area: true,
+  areas: true,
+  areaOther: true,
   city: true,
   state: true,
   bio: true,
   segments: true,
+  segmentOther: true,
   softwares: true,
   createdAt: true,
 } satisfies Prisma.WorkerSelect;
@@ -29,7 +31,8 @@ const COMPANY_SELECT = {
   nomeFantasia: true,
   razaoSocial: true,
   sector: true,
-  area: true,
+  areas: true,
+  areaOther: true,
   city: true,
   state: true,
   description: true,
@@ -49,13 +52,15 @@ export class PrismaDirectoryReader implements DirectoryReader {
   async findProfessionals(filter: DirectoryFilter): Promise<Page<PublicProfessional>> {
     const where: Prisma.WorkerWhereInput = {
       ...this.publicWorker(),
-      ...(filter.area ? { area: filter.area } : {}),
+      ...(filter.area ? { areas: { has: filter.area } } : {}),
       ...(filter.state ? { state: filter.state } : {}),
       ...(filter.search
         ? {
             OR: [
               { nome: { contains: filter.search, mode: "insensitive" } },
               { headline: { contains: filter.search, mode: "insensitive" } },
+              { areaOther: { contains: filter.search, mode: "insensitive" } },
+              { segmentOther: { contains: filter.search, mode: "insensitive" } },
               { city: { contains: filter.search, mode: "insensitive" } },
             ],
           }
@@ -90,7 +95,7 @@ export class PrismaDirectoryReader implements DirectoryReader {
   async findCompanies(filter: DirectoryFilter): Promise<Page<PublicCompany>> {
     const where: Prisma.CompanyWhereInput = {
       ...this.publicCompany(),
-      ...(filter.area ? { area: filter.area } : {}),
+      ...(filter.area ? { areas: { has: filter.area } } : {}),
       ...(filter.state ? { state: filter.state } : {}),
       ...(filter.search
         ? {
@@ -99,6 +104,7 @@ export class PrismaDirectoryReader implements DirectoryReader {
               { razaoSocial: { contains: filter.search, mode: "insensitive" } },
               { city: { contains: filter.search, mode: "insensitive" } },
               { description: { contains: filter.search, mode: "insensitive" } },
+              { areaOther: { contains: filter.search, mode: "insensitive" } },
             ],
           }
         : {}),
@@ -136,7 +142,7 @@ export class PrismaDirectoryReader implements DirectoryReader {
       status: "ACTIVE",
       publicProfile: true,
       headline: { not: null },
-      area: { not: null },
+      areas: { isEmpty: false },
       city: { not: null },
       state: { not: null },
     };
@@ -146,7 +152,7 @@ export class PrismaDirectoryReader implements DirectoryReader {
     return {
       status: "ACTIVE",
       publicProfile: true,
-      area: { not: null },
+      areas: { isEmpty: false },
       city: { not: null },
       state: { not: null },
       description: { not: null },
@@ -161,11 +167,13 @@ export class PrismaDirectoryReader implements DirectoryReader {
       id: row.id,
       name: row.nome,
       headline: row.headline as string,
-      area: row.area as PublicProfessional["area"],
+      areas: row.areas,
+      areaOther: row.areaOther,
       city: row.city as string,
       state: row.state as string,
       bio: row.bio,
       segments: row.segments,
+      segmentOther: row.segmentOther,
       softwares: softwares.map((software) => ({
         name: software.name,
         version: software.version ?? null,
@@ -179,7 +187,8 @@ export class PrismaDirectoryReader implements DirectoryReader {
       id: row.id,
       name: row.nomeFantasia ?? row.razaoSocial,
       sector: row.sector,
-      area: row.area as PublicCompany["area"],
+      areas: row.areas,
+      areaOther: row.areaOther,
       city: row.city as string,
       state: row.state as string,
       description: row.description as string,

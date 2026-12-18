@@ -6,7 +6,7 @@ import { SUPPORT_CONTACT_EMAIL, TERMS_OF_USE_VERSION } from "../../lib/legal";
 export const metadata: Metadata = {
   title: "Termos de Uso",
   description:
-    "Regras de uso do Eteron Hub para trabalhadores e empresas: conta, créditos, desbloqueio de vagas, publicação, moderação e responsabilidades.",
+    "Regras de uso do EteronHub para profissionais e empresas: conta, créditos, desbloqueio de oportunidades, publicação, moderação e responsabilidades.",
 };
 
 const mail = <a href={`mailto:${SUPPORT_CONTACT_EMAIL}`}>{SUPPORT_CONTACT_EMAIL}</a>;
@@ -18,23 +18,26 @@ export default function TermosDeUsoPage(): JSX.Element {
       version={TERMS_OF_USE_VERSION}
       summary={
         <ul>
-          <li>O Eteron Hub aproxima empresas e trabalhadores; não contrata ninguém.</li>
-          <li>Trabalhador paga créditos via Pix para ver o contato de uma vaga.</li>
+          <li>O EteronHub aproxima empresas e profissionais; não contrata ninguém.</li>
           <li>
-            Empresa publica vagas reais, que passam por moderação antes de ir ao ar.
+            O profissional paga créditos via Pix para ver o contato de uma oportunidade.
+          </li>
+          <li>
+            Empresas e profissionais publicam vagas, serviços e parcerias reais, que
+            passam por moderação antes de ir ao ar.
           </li>
           <li>Só maiores de 18 anos. Você pode excluir a conta quando quiser.</li>
         </ul>
       }
     >
       <section>
-        <h2>1. O que é o Eteron Hub</h2>
+        <h2>1. O que é o EteronHub</h2>
         <p>
-          O Eteron Hub é uma plataforma on-line que liga empresas de metalurgia,
-          caldeiraria, soldagem e estruturas metálicas a trabalhadores e prestadores de
-          serviço do setor. Somos intermediários: não somos agência de emprego, não
-          participamos da seleção nem da contratação, e não somos parte do acordo entre
-          empresa e trabalhador.
+          O EteronHub é uma plataforma on-line que liga empresas e profissionais de
+          metalurgia, caldeiraria, soldagem e estruturas metálicas. Nela circulam
+          oportunidades: vagas de emprego, serviços e parcerias. Somos intermediários: não
+          somos agência de emprego, não participamos da seleção nem da contratação, e não
+          somos parte do acordo entre quem publica e quem responde.
         </p>
         <p>
           Ao criar uma conta, você declara que leu e aceita estes Termos e a{" "}
@@ -66,7 +69,7 @@ export default function TermosDeUsoPage(): JSX.Element {
       </section>
 
       <section>
-        <h2>4. Para trabalhadores: créditos e desbloqueio</h2>
+        <h2>4. Para profissionais: créditos e desbloqueio</h2>
         <ul>
           <li>
             Os créditos são comprados em pacotes, pagos via Pix. Eles entram na carteira
@@ -74,9 +77,9 @@ export default function TermosDeUsoPage(): JSX.Element {
             expiram sem gerar créditos.
           </li>
           <li>
-            Cada vaga mostra quantos créditos custa para desbloquear. Ao desbloquear, você
-            vê o nome da empresa e os contatos que ela informou. Abrir de novo uma vaga já
-            desbloqueada não cobra outra vez.
+            Cada oportunidade mostra quantos créditos custa para desbloquear. Ao
+            desbloquear, você vê o nome de quem publicou e os contatos informados. Abrir
+            de novo uma oportunidade já desbloqueada não cobra outra vez.
           </li>
           <li>Os créditos não têm prazo de validade enquanto a conta existir.</li>
           <li>
@@ -86,40 +89,45 @@ export default function TermosDeUsoPage(): JSX.Element {
           </li>
           <li>
             Créditos já usados num desbloqueio não são devolvidos, porque o contato já foi
-            entregue. Se o contato estiver errado ou a vaga for falsa, escreva para {mail}
-            : analisamos o caso e podemos devolver os créditos.
+            entregue. Se o contato estiver errado ou a oportunidade for falsa, escreva
+            para {mail}: analisamos o caso e podemos devolver os créditos.
           </li>
           <li>
-            Desbloquear uma vaga não garante entrevista nem contratação. A conversa daí em
-            diante é entre você e a empresa.
+            Desbloquear uma oportunidade não garante entrevista, contratação nem negócio
+            fechado. A conversa daí em diante é entre você e quem publicou.
           </li>
         </ul>
       </section>
 
       <section>
-        <h2>5. Para empresas: publicação de vagas</h2>
+        <h2>5. Publicação de oportunidades</h2>
         <ul>
           <li>
-            Publique só vagas reais e abertas, de acordo com a legislação trabalhista. A
-            empresa responde pelo conteúdo da vaga e pelos contatos informados nela.
+            Empresas e profissionais podem publicar vagas, serviços e parcerias. Publique
+            só o que é real e está aberto, de acordo com a lei; nas vagas de emprego, vale
+            a legislação trabalhista. Quem publica responde pelo conteúdo e pelos contatos
+            informados.
           </li>
           <li>
-            É proibido: exigir pagamento do candidato; anunciar vaga falsa ou só para
-            coletar dados; discriminar por sexo, origem, cor, estado civil, idade,
-            deficiência ou qualquer outro motivo vedado em lei (Lei nº 9.029/1995).
+            É proibido: exigir pagamento de quem se candidata; anunciar oportunidade falsa
+            ou só para coletar dados; discriminar por sexo, origem, cor, estado civil,
+            idade, deficiência ou qualquer outro motivo vedado em lei (Lei nº 9.029/1995).
           </li>
           <li>
-            Toda vaga passa por moderação antes de ir ao ar. Uma vaga reprovada volta com
-            o motivo e pode ser corrigida e reenviada.
+            Toda oportunidade passa por moderação antes de ir ao ar. A que for reprovada
+            volta com o motivo e pode ser corrigida e reenviada.
           </li>
           <li>
-            A vaga é publicada sem o nome da empresa. Nome e contato só aparecem para quem
-            desbloqueia. Vagas publicadas saem do ar sozinhas depois do prazo de exibição,
-            e a empresa pode encerrá-las antes.
+            A oportunidade é publicada sem o nome de quem a criou; aparece só se é uma
+            empresa ou um profissional. Nome e contato só aparecem para quem desbloqueia.
+            Por isso, não escreva telefone, e-mail ou nome na descrição.
           </li>
           <li>
-            Hoje, publicar vagas não tem custo para a empresa. Se isso mudar, avisaremos
-            com antecedência.
+            Oportunidades publicadas saem do ar sozinhas depois do prazo de exibição, e
+            quem publicou pode encerrá-las antes.
+          </li>
+          <li>
+            Hoje, publicar não tem custo. Se isso mudar, avisaremos com antecedência.
           </li>
         </ul>
       </section>
@@ -160,7 +168,9 @@ export default function TermosDeUsoPage(): JSX.Element {
             copiar dados da plataforma de forma automatizada, burlar o desbloqueio ou
             revender contatos obtidos aqui;
           </li>
-          <li>usar os contatos para spam, assédio ou qualquer fim que não a vaga;</li>
+          <li>
+            usar os contatos para spam, assédio ou qualquer fim que não a oportunidade;
+          </li>
           <li>
             publicar projeto, foto ou perfil falso, de outra pessoa ou empresa, ou com
             conteúdo ofensivo, ilegal ou publicitário sem relação com o setor;
@@ -172,7 +182,7 @@ export default function TermosDeUsoPage(): JSX.Element {
       <section>
         <h2>8. Moderação e suspensão</h2>
         <p>
-          Podemos reprovar ou tirar do ar vagas e projetos e suspender contas que
+          Podemos reprovar ou tirar do ar oportunidades e projetos e suspender contas que
           descumpram estes Termos ou a lei, inclusive após denúncia. Sempre que possível,
           informamos o motivo. Uma suspensão impede o acesso, mas não apaga os registros
           que a lei manda guardar.
@@ -182,12 +192,12 @@ export default function TermosDeUsoPage(): JSX.Element {
       <section>
         <h2>9. Responsabilidades</h2>
         <p>
-          Revisamos as vagas antes da publicação, mas não conseguimos verificar tudo o que
-          empresas e trabalhadores informam. Não respondemos por acordos, contratações,
-          pagamentos ou disputas entre eles. Trabalhamos para manter o serviço no ar, mas
-          podem ocorrer interrupções para manutenção ou por falhas de terceiros. Nada
-          nestes Termos limita os direitos que o Código de Defesa do Consumidor garante a
-          quem é consumidor.
+          Revisamos as oportunidades antes da publicação, mas não conseguimos verificar
+          tudo o que empresas e profissionais informam. Não respondemos por acordos,
+          contratações, pagamentos ou disputas entre eles. Trabalhamos para manter o
+          serviço no ar, mas podem ocorrer interrupções para manutenção ou por falhas de
+          terceiros. Nada nestes Termos limita os direitos que o Código de Defesa do
+          Consumidor garante a quem é consumidor.
         </p>
       </section>
 

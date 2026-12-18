@@ -16,16 +16,16 @@ export class WorkerSoftware {
     const version = input.version?.trim() || null;
 
     if (!name) {
-      throw new InvalidWorkerSoftwareError("Informe o nome do software");
+      throw new InvalidWorkerSoftwareError("Informe o nome do sistema");
     }
     if (name.length > NAME_MAX_LENGTH) {
       throw new InvalidWorkerSoftwareError(
-        `Nome do software deve ter no máximo ${NAME_MAX_LENGTH} caracteres`,
+        `Nome do sistema deve ter no máximo ${NAME_MAX_LENGTH} caracteres`,
       );
     }
     if (version && version.length > VERSION_MAX_LENGTH) {
       throw new InvalidWorkerSoftwareError(
-        `Versão do software deve ter no máximo ${VERSION_MAX_LENGTH} caracteres`,
+        `Versão do sistema deve ter no máximo ${VERSION_MAX_LENGTH} caracteres`,
       );
     }
     return new WorkerSoftware(name, version);

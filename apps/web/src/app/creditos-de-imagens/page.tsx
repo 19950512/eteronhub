@@ -7,7 +7,7 @@ const IMAGES: MarketImage[] = creditedImages;
 
 export const metadata: Metadata = {
   title: "Créditos das imagens",
-  description: "Autoria e licença das fotografias usadas no Eteron Hub.",
+  description: "Autoria e licença das fotografias usadas no EteronHub.",
 };
 
 export default function ImageCreditsPage(): JSX.Element {
@@ -16,7 +16,7 @@ export default function ImageCreditsPage(): JSX.Element {
       <PageHeader
         eyebrow="Institucional"
         title="Créditos das imagens"
-        description="As fotografias do site vêm do Wikimedia Commons, em domínio público ou sob licença Creative Commons. O uso não indica apoio dos autores ou das instituições ao Eteron Hub."
+        description="As fotografias do site vêm do Wikimedia Commons, em domínio público ou sob licença Creative Commons. O uso não indica apoio dos autores ou das instituições ao EteronHub."
       />
       <div className="grid-3">
         {IMAGES.map((image) => (
