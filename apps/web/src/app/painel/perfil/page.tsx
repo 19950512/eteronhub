@@ -304,7 +304,7 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
               <Field id="softwareName" label="Nome do sistema">
                 <input
                   id="softwareName"
-                  placeholder="Ex.: Tekla Structures"
+                  placeholder="Ex.: TecnoMETAL"
                   maxLength={100}
                   value={softwareName}
                   onChange={(e) => setSoftwareName(e.target.value)}
@@ -319,7 +319,7 @@ function WorkerProfileForm({ profile }: { profile: WorkerProfile }): JSX.Element
               <Field id="softwareVersion" label="Versão" optional>
                 <input
                   id="softwareVersion"
-                  placeholder="Ex.: 2024.1"
+                  placeholder="Ex.: 27.3.11.11"
                   maxLength={50}
                   value={softwareVersion}
                   onChange={(e) => setSoftwareVersion(e.target.value)}
