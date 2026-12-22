@@ -1,19 +1,22 @@
 import type { StaticImageData } from "next/image";
 import beamLift from "./beam-lift.jpg";
+import chainTeam from "./chain-team.jpg";
 import draftingTable from "./drafting-table.jpg";
 import girderYard from "./girder-yard.jpg";
 import grindingSparks from "./grinding-sparks.jpg";
 import steelAssembly from "./steel-assembly.jpg";
 import steelBridge from "./steel-bridge.jpg";
-import steelDepot from "./steel-depot.jpg";
 import steelDome from "./steel-dome.jpg";
 import steelFraming from "./steel-framing.jpg";
 import welderSparks from "./welder-sparks.jpg";
 import weldingFrame from "./welding-frame.jpg";
 
-export interface MarketImage {
+export interface SiteImage {
   src: StaticImageData;
   alt: string;
+}
+
+export interface MarketImage extends SiteImage {
   credit: {
     author: string;
     license: "Domínio público" | "CC0" | "CC BY 2.0" | "CC BY 4.0";
@@ -125,15 +128,6 @@ const baseImages = {
         "https://commons.wikimedia.org/wiki/File:Blue_Grass_Chemical_Agent-Destruction_Pilot_Plant_Container_Handling_Building_(15293794257).jpg",
     },
   },
-  steelDepot: {
-    src: steelDepot,
-    alt: "Ponte rolante descarregando barras de aço de uma carreta em um depósito coberto",
-    credit: {
-      author: "Rolf Obermaier",
-      license: "Domínio público",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Bridge_crane_-_puente_grua.jpg",
-    },
-  },
   steelBridge: {
     src: steelBridge,
     alt: "Vista por baixo de uma grande ponte de aço, com torres treliçadas e arcos metálicos",
@@ -147,8 +141,17 @@ const baseImages = {
   },
 } satisfies Record<string, MarketImage>;
 
-// invariant: cada papel da home aponta para uma foto de baseImages — a página
-// /creditos-de-imagens lista baseImages, então nenhuma foto fica sem crédito.
+// why: fotos cedidas pela própria EteronHub não têm licença de terceiros a
+// atribuir, então ficam fora de /creditos-de-imagens.
+const ownImages = {
+  chainTeam: {
+    src: chainTeam,
+    alt: "Engenheira e montador conferem em um tablet o modelo 3D de um galpão metálico, com soldagem, vigas e guindaste ao fundo",
+  },
+} satisfies Record<string, SiteImage>;
+
+// invariant: cada papel da home aponta para baseImages ou ownImages — a página
+// /creditos-de-imagens lista baseImages, então nenhuma foto de terceiros fica sem crédito.
 export const marketImages = {
   ...baseImages,
   hero: baseImages.steelDome,
@@ -157,7 +160,7 @@ export const marketImages = {
   project: baseImages.steelBridge,
   erection: baseImages.beamLift,
   talent: baseImages.welderSparks,
-  supply: baseImages.steelDepot,
-} satisfies Record<string, MarketImage>;
+  supply: ownImages.chainTeam,
+} satisfies Record<string, SiteImage>;
 
 export const creditedImages: MarketImage[] = Object.values(baseImages);
