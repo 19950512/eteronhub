@@ -161,6 +161,10 @@ dependência do NestJS para dentro do Domain — a interface do repositório con
 - `POST /companies` e `POST /workers` (cadastro)
 - `POST /auth/login` `{ email, password, role? }` → `{ role, accessToken }`, ou
   `{ chooseAccount: [...] }` quando a senha serve para uma conta de cada tipo (repita com `role`)
+- `POST /auth/password-reset/request` `{ email }` → 202 sempre, exista ou não a conta; envia um
+  link de uso único (1 h) por conta ativa daquele e-mail
+- `POST /auth/password-reset/confirm` `{ token, password }` → 204; o token vem do fragmento
+  `#token=` do link e só o hash SHA-256 dele fica no banco (`PasswordResetToken`)
 - `POST /admin/auth/login`
 
 ### Empresa

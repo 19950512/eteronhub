@@ -1,7 +1,9 @@
 import {
   InvalidEnvironmentError,
   loadEnv,
+  loadMailConfig,
   loadObjectStorageConfig,
+  loadWebAppUrl,
   requireJwtSecret,
 } from "./env";
 
@@ -166,5 +168,61 @@ describe("loadObjectStorageConfig", () => {
       root: "uploads",
       publicBaseUrl: "http://localhost:3000",
     });
+  });
+});
+
+describe("loadMailConfig", () => {
+  const SMTP = {
+    SMTP_HOST: "smtp.exemplo.com",
+    SMTP_USER: "usuario",
+    SMTP_PASS: "senha",
+    MAIL_FROM: "EteronHub <nao-responda@eteronhub.com.br>",
+  };
+
+  it("usa SMTP quando as quatro variáveis estão presentes", () => {
+    expect(loadMailConfig({ ...SMTP, SMTP_PORT: "465" })).toEqual({
+      kind: "smtp",
+      host: "smtp.exemplo.com",
+      port: 465,
+      secure: true,
+      user: "usuario",
+      pass: "senha",
+      from: "EteronHub <nao-responda@eteronhub.com.br>",
+    });
+    expect(loadMailConfig(SMTP)).toMatchObject({ port: 587, secure: false });
+  });
+
+  it("recusa SMTP pela metade", () => {
+    expect(problemsOf(() => loadMailConfig({ SMTP_HOST: "smtp.exemplo.com" }))).toEqual([
+      "E-mail (SMTP) configurado pela metade; faltam: SMTP_USER, SMTP_PASS, MAIL_FROM",
+    ]);
+    expect(problemsOf(() => loadEnv({ ...PRODUCTION_BASE, SMTP_PASS: "x" }))).toContain(
+      "E-mail (SMTP) configurado pela metade; faltam: SMTP_HOST, SMTP_USER, MAIL_FROM",
+    );
+  });
+
+  it("sem SMTP, manda para o log em dev e desliga em produção", () => {
+    expect(loadMailConfig({})).toEqual({ kind: "log" });
+    expect(loadMailConfig({ NODE_ENV: "production" })).toEqual({ kind: "disabled" });
+  });
+});
+
+describe("loadWebAppUrl", () => {
+  it("prefere WEB_APP_URL e cai na primeira origem do CORS", () => {
+    expect(loadWebAppUrl({ WEB_APP_URL: "https://eteronhub.com.br/" })).toBe(
+      "https://eteronhub.com.br",
+    );
+    expect(loadWebAppUrl({ CORS_ORIGIN: "https://a.com, https://b.com" })).toBe(
+      "https://a.com",
+    );
+    expect(loadWebAppUrl({})).toBe("http://localhost:3002");
+  });
+
+  it("exige https em produção", () => {
+    expect(
+      problemsOf(() =>
+        loadWebAppUrl({ NODE_ENV: "production", WEB_APP_URL: "http://eteronhub.com.br" }),
+      ),
+    ).toEqual(["WEB_APP_URL precisa ser https em produção"]);
   });
 });

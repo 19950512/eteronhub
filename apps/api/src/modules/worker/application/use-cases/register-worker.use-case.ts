@@ -3,6 +3,8 @@ import {
   ConsentLog,
   RequestContext,
 } from "../../../../shared-kernel/application/consent-log.port";
+import { registrationConfirmationEmail } from "../../../../shared-kernel/application/account-emails";
+import { Mailer } from "../../../../shared-kernel/application/mailer.port";
 import { PasswordHasher } from "../../../../shared-kernel/application/password-hasher.port";
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
@@ -11,7 +13,12 @@ import {
   LegalConsentInput,
 } from "../../../../shared-kernel/domain/legal-consent.vo";
 import { Password } from "../../../../shared-kernel/domain/password.vo";
-import { CONSENT_LOG, PASSWORD_HASHER } from "../../../../shared-kernel/tokens";
+import {
+  CONSENT_LOG,
+  MAILER,
+  PASSWORD_HASHER,
+  WEB_APP_URL,
+} from "../../../../shared-kernel/tokens";
 import { WORKER_REPOSITORY } from "../../worker.tokens";
 import { Worker } from "../../domain/worker.entity";
 import { CpfAlreadyRegisteredError, WorkerEmailAlreadyRegisteredError } from "../errors";
@@ -36,6 +43,8 @@ export class RegisterWorkerUseCase {
     @Inject(WORKER_REPOSITORY) private readonly workerRepository: WorkerRepository,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
     @Inject(CONSENT_LOG) private readonly consentLog: ConsentLog,
+    @Inject(MAILER) private readonly mailer: Mailer,
+    @Inject(WEB_APP_URL) private readonly webAppUrl: string,
   ) {}
 
   async execute(input: RegisterWorkerInput): Promise<RegisterWorkerOutput> {
@@ -74,6 +83,16 @@ export class RegisterWorkerUseCase {
       context: input.context,
     });
     await this.workerRepository.save(worker);
+
+    // why: sem await — o cadastro não espera o SMTP; o Mailer nunca rejeita.
+    void this.mailer.send(
+      registrationConfirmationEmail({
+        to: email.value,
+        name: worker.nome,
+        kind: "WORKER",
+        webAppUrl: this.webAppUrl,
+      }),
+    );
 
     return { workerId: worker.id };
   }

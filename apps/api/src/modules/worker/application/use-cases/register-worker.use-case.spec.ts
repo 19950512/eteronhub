@@ -3,6 +3,7 @@ import {
   ConsentLog,
 } from "../../../../shared-kernel/application/consent-log.port";
 import { PasswordHasher } from "../../../../shared-kernel/application/password-hasher.port";
+import { InMemoryMailer } from "../../../../shared-kernel/testing/in-memory-mailer";
 import { Cpf } from "../../../../shared-kernel/domain/cpf.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
 import {
@@ -77,6 +78,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       new InMemoryConsentLog(),
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     const result = await useCase.execute(validInput);
@@ -93,6 +96,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       new InMemoryConsentLog(),
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     await useCase.execute(validInput);
@@ -108,6 +113,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       new InMemoryConsentLog(),
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     await useCase.execute(validInput);
@@ -124,6 +131,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       consentLog,
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     const result = await useCase.execute(validInput);
@@ -144,6 +153,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       consentLog,
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     await expect(
@@ -162,6 +173,8 @@ describe("RegisterWorkerUseCase", () => {
       repository,
       new FakePasswordHasher(),
       new InMemoryConsentLog(),
+      new InMemoryMailer(),
+      "https://site.test",
     );
 
     await expect(
@@ -170,5 +183,43 @@ describe("RegisterWorkerUseCase", () => {
         consent: { ...validInput.consent, confirmAdult: false },
       }),
     ).rejects.toThrow("maiores de 18 anos");
+  });
+
+  it("envia o e-mail de confirmação do cadastro, com o link de entrar", async () => {
+    const mailer = new InMemoryMailer();
+    const useCase = new RegisterWorkerUseCase(
+      new InMemoryWorkerRepository(),
+      new FakePasswordHasher(),
+      new InMemoryConsentLog(),
+      mailer,
+      "https://site.test",
+    );
+
+    await useCase.execute(validInput);
+
+    expect(mailer.sent).toHaveLength(1);
+    expect(mailer.sent[0].to).toBe(validInput.email);
+    expect(mailer.sent[0].text).toContain("Trabalhador Teste");
+    expect(mailer.sent[0].text).toContain("conta de profissional");
+    expect(mailer.sent[0].text).toContain("https://site.test/login");
+  });
+
+  it("não envia e-mail quando o cadastro é recusado", async () => {
+    const mailer = new InMemoryMailer();
+    const useCase = new RegisterWorkerUseCase(
+      new InMemoryWorkerRepository(),
+      new FakePasswordHasher(),
+      new InMemoryConsentLog(),
+      mailer,
+      "https://site.test",
+    );
+
+    await expect(
+      useCase.execute({
+        ...validInput,
+        consent: { ...validInput.consent, acceptTerms: false },
+      }),
+    ).rejects.toThrow();
+    expect(mailer.sent).toHaveLength(0);
   });
 });

@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
 import { HealthController } from "./health.controller";
 import { PrismaModule } from "./infra/prisma/prisma.module";
+import { AccountRecoveryModule } from "./modules/account-recovery/account-recovery.module";
 import { AdminModule } from "./modules/admin/admin.module";
 import { CompanyModule } from "./modules/company/company.module";
 import { CreditModule } from "./modules/credit/credit.module";
@@ -31,6 +32,7 @@ import { SharedKernelModule } from "./shared-kernel/shared-kernel.module";
     WorkerModule,
     AdminModule,
     AuthModule,
+    AccountRecoveryModule,
     JobPostingModule,
     ModerationModule,
     CreditModule,

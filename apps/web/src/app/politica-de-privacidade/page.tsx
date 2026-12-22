@@ -239,6 +239,11 @@ export default function PoliticaDePrivacidadePage(): JSX.Element {
             as fotos dos projetos.
           </li>
           <li>
+            <strong>Provedor de envio de e-mail</strong>, que entrega a confirmação do
+            cadastro e o link de redefinição de senha. Ele recebe só o seu e-mail, o seu
+            nome (ou o da empresa) e o texto da mensagem.
+          </li>
+          <li>
             <strong>Autoridades públicas</strong>, quando a lei ou uma ordem judicial
             obrigar.
           </li>

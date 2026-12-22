@@ -135,6 +135,62 @@ export function loadObjectStorageConfig(
   };
 }
 
+export type MailConfig =
+  | {
+      kind: "smtp";
+      host: string;
+      port: number;
+      secure: boolean;
+      user: string;
+      pass: string;
+      from: string;
+    }
+  | { kind: "log" }
+  | { kind: "disabled" };
+
+const SMTP_REQUIRED_VARS = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"] as const;
+
+// invariant: SMTP configurado pela metade derruba a API na subida. Sem nenhuma
+// variável, em dev os e-mails vão para o log; em produção não são enviados (o
+// cadastro funciona, mas a recuperação de senha fica sem e-mail).
+export function loadMailConfig(source: EnvSource = process.env): MailConfig {
+  const missing = SMTP_REQUIRED_VARS.filter((name) => !source[name]);
+  if (missing.length === SMTP_REQUIRED_VARS.length) {
+    return isProduction(source) ? { kind: "disabled" } : { kind: "log" };
+  }
+  if (missing.length > 0) {
+    throw new InvalidEnvironmentError([
+      `E-mail (SMTP) configurado pela metade; faltam: ${missing.join(", ")}`,
+    ]);
+  }
+  const port = Number(source.SMTP_PORT ?? 587);
+  if (!Number.isInteger(port) || port <= 0) {
+    throw new InvalidEnvironmentError([`SMTP_PORT inválida: ${source.SMTP_PORT}`]);
+  }
+  return {
+    kind: "smtp",
+    host: source.SMTP_HOST as string,
+    port,
+    // why: 465 é TLS implícito; 587/25 começam em texto e sobem com STARTTLS.
+    secure: port === 465,
+    user: source.SMTP_USER as string,
+    pass: source.SMTP_PASS as string,
+    from: source.MAIL_FROM as string,
+  };
+}
+
+// why: os links dos e-mails (entrar, redefinir senha) apontam para o site, não
+// para a API. Sem WEB_APP_URL vale a primeira origem do CORS, que em produção
+// já é o domínio do site (deploy/vps/docker-compose.yml).
+export function loadWebAppUrl(source: EnvSource = process.env): string {
+  const firstCorsOrigin = (source.CORS_ORIGIN ?? "").split(",")[0]?.trim();
+  const url = source.WEB_APP_URL || firstCorsOrigin || DEV_CORS_ORIGIN;
+  if (isProduction(source) && !url.startsWith("https://")) {
+    throw new InvalidEnvironmentError(["WEB_APP_URL precisa ser https em produção"]);
+  }
+  return trimTrailingSlash(url);
+}
+
 export function loadEnv(source: EnvSource = process.env): AppEnv {
   const problems: string[] = [];
 
@@ -172,11 +228,13 @@ export function loadEnv(source: EnvSource = process.env): AppEnv {
     problems.push(`TRUST_PROXY_HOPS inválido: ${source.TRUST_PROXY_HOPS}`);
   }
 
-  try {
-    loadObjectStorageConfig(source);
-  } catch (error) {
-    if (!(error instanceof InvalidEnvironmentError)) throw error;
-    problems.push(...error.problems);
+  for (const load of [loadObjectStorageConfig, loadMailConfig, loadWebAppUrl]) {
+    try {
+      load(source);
+    } catch (error) {
+      if (!(error instanceof InvalidEnvironmentError)) throw error;
+      problems.push(...error.problems);
+    }
   }
 
   if (problems.length > 0) {

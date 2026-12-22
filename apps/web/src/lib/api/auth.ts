@@ -50,3 +50,13 @@ export function loginAdmin(input: {
 }): Promise<{ accessToken: string }> {
   return apiFetch("/admin/auth/login", { method: "POST", body: input });
 }
+
+// why: a API responde igual exista ou não conta com o e-mail, para a tela não
+// servir de consulta de quem está cadastrado.
+export function requestPasswordReset(email: string): Promise<void> {
+  return apiFetch("/auth/password-reset/request", { method: "POST", body: { email } });
+}
+
+export function resetPassword(input: { token: string; password: string }): Promise<void> {
+  return apiFetch("/auth/password-reset/confirm", { method: "POST", body: input });
+}

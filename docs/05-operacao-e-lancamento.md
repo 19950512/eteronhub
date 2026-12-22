@@ -38,6 +38,7 @@ Ver [`apps/api/.env.example`](../apps/api/.env.example) para a lista completa. A
 - [ ] `BANCO_INTER_BASE_URL` aponta para o host de **produção** do Inter (não o sandbox) — confirmar na documentação oficial do Inter, nunca reaproveitar o valor usado em homologação.
 - [ ] `BANCO_INTER_CERT_PATH`/`BANCO_INTER_KEY_PATH` apontam para o certificado mTLS de produção, com permissões de leitura restritas ao usuário do processo.
 - [ ] `BANCO_INTER_PIX_KEY` é a chave Pix real da conta de recebimento do EteronHub.
+- [ ] `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM` estão preenchidas e o domínio do `MAIL_FROM` está verificado no provedor (SPF e DKIM no DNS). Sem elas, a confirmação de cadastro e o "esqueci a senha" não enviam nada. Teste pedindo uma redefinição para um e-mail seu.
 - [ ] `BANCO_INTER_WEBHOOK_SECRET` está configurado (em dev ele pode ficar vazio; em produção isso é uma checagem a mais que não custa nada ter).
 
 ## 3. Checklist de segurança pré-lançamento

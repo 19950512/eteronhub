@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
+import { WhatsAppButton } from "../components/contact/whatsapp-button";
 import { Footer } from "../components/footer";
 import { Header } from "../components/header";
 import { TabBar } from "../components/layout/tab-bar";
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
           <Footer />
+          <WhatsAppButton />
           <TabBar />
         </AuthProvider>
         <ServiceWorkerRegister />

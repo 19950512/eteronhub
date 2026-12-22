@@ -53,6 +53,8 @@ ninguém desbloqueou é apagada inteira. As de empresa ficam guardadas como `CLO
 - **Cloudflare** (proxy do domínio) e o servidor da VPS.
 - **Cloudflare R2**: armazena e entrega as fotos dos projetos (já sem metadados). Se as
   fotos passarem para o volume da VPS, a seção 6 da Política precisa mudar, com versão nova.
+- **Provedor de e-mail (SMTP)**: recebe e-mail, nome e o texto das mensagens de confirmação
+  de cadastro e de redefinição de senha. Nenhum e-mail de marketing sai por ele.
 
 ## Perfil público e diretório
 

@@ -139,6 +139,19 @@ enum WorkerSegment {
 // invariant: registro só de inserção — prova do aceite dos Termos e da Política
 // (LGPD art. 8º §2º: o ônus da prova do consentimento é do controlador). Nunca
 // atualizar nem apagar, nem quando a conta é excluída.
+model PasswordResetToken {
+  id          String    @id @default(uuid())
+  // invariant: só o hash SHA-256 do segredo do link; o segredo em si nunca é gravado.
+  tokenHash   String    @unique
+  accountRole String
+  accountId   String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([accountRole, accountId])
+}
+
 model ConsentRecord {
   id             String   @id @default(uuid())
   subjectRole    String

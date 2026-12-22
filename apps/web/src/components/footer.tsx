@@ -1,7 +1,15 @@
+import { Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import {
+  SUPPORT_CONTACT_EMAIL,
+  formatSupportWhatsApp,
+  supportWhatsAppUrl,
+} from "../lib/legal";
 import { Logo } from "./brand/logo";
 
 export function Footer(): JSX.Element {
+  const whatsAppUrl = supportWhatsAppUrl();
+
   return (
     <footer className="footer">
       <div className="container">
@@ -59,6 +67,30 @@ export function Footer(): JSX.Element {
               </li>
               <li>
                 <Link href="/creditos-de-imagens">Créditos das imagens</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="footer-title">Fale conosco</h2>
+            <ul className="footer-links">
+              {whatsAppUrl ? (
+                <li>
+                  <a
+                    className="footer-contact"
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle aria-hidden="true" size={16} />
+                    WhatsApp {formatSupportWhatsApp()}
+                  </a>
+                </li>
+              ) : null}
+              <li>
+                <a className="footer-contact" href={`mailto:${SUPPORT_CONTACT_EMAIL}`}>
+                  <Mail aria-hidden="true" size={16} />
+                  {SUPPORT_CONTACT_EMAIL}
+                </a>
               </li>
             </ul>
           </div>

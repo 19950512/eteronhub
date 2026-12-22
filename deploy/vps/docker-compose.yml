@@ -58,6 +58,7 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://eteronhub:${POSTGRES_PASSWORD}@eteronhub-db:5432/eteronhub?schema=public
       CORS_ORIGIN: https://eteronhub.com.br
+      WEB_APP_URL: https://eteronhub.com.br
       # why: o único salto confiável é o nginx-proxy, que já resolve o IP real
       # (CF-Connecting-IP) e manda X-Forwarded-For com um valor só.
       TRUST_PROXY_HOPS: "1"

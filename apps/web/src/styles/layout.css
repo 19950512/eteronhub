@@ -298,6 +298,72 @@
   }
 }
 
+.footer-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.whatsapp-fab {
+  position: fixed;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-4));
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #0b1820;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+}
+
+.whatsapp-fab:hover {
+  background: #1ebe5a;
+}
+
+.whatsapp-fab:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.whatsapp-fab-label {
+  display: none;
+}
+
+/* why: no celular a barra de ação fixa da página ocupa o mesmo canto; o botão
+   sairia por cima do CTA principal. O contato continua no rodapé. */
+@media (max-width: 959px) {
+  body:has(.mobile-action-bar) .whatsapp-fab {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .whatsapp-fab {
+    bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    right: var(--space-6);
+    width: auto;
+    padding-inline: var(--space-4) var(--space-5);
+  }
+
+  .whatsapp-fab-label {
+    display: inline;
+  }
+}
+
+@media print {
+  .whatsapp-fab {
+    display: none;
+  }
+}
+
 .footer {
   margin-top: auto;
   background: var(--color-surface-inverse);
@@ -322,16 +388,18 @@
   padding-block: var(--space-12) var(--space-10);
 }
 
-.footer-grid > :first-child {
+.footer-grid > :first-child,
+.footer-grid > :last-child {
   grid-column: 1 / -1;
 }
 
 @media (min-width: 768px) {
   .footer-grid {
-    grid-template-columns: 2fr repeat(3, 1fr);
+    grid-template-columns: 1.6fr repeat(3, 1fr) minmax(max-content, 1.2fr);
   }
 
-  .footer-grid > :first-child {
+  .footer-grid > :first-child,
+  .footer-grid > :last-child {
     grid-column: auto;
   }
 }

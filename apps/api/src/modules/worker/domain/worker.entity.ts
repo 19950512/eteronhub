@@ -245,6 +245,11 @@ export class Worker {
     this.props.status = "ACTIVE";
   }
 
+  changePassword(passwordHash: string): void {
+    this.ensureNotDeleted();
+    this.props.passwordHash = passwordHash;
+  }
+
   private ensureNotDeleted(): void {
     if (this.props.status === "DELETED") {
       throw new WorkerAccountDeletedError("Esta conta de profissional foi excluída");

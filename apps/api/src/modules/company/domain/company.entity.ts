@@ -225,6 +225,11 @@ export class Company {
     this.props.status = "ACTIVE";
   }
 
+  changePassword(passwordHash: string): void {
+    this.ensureNotDeleted();
+    this.props.passwordHash = passwordHash;
+  }
+
   private normalizeServices(raw: string[]): string[] {
     const services: string[] = [];
     for (const item of raw) {

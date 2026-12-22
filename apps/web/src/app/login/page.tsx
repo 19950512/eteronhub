@@ -26,6 +26,7 @@ function LoginForm(): JSX.Element {
   const searchParams = useSearchParams();
   const registered = searchParams.has("cadastro");
   const accountDeleted = searchParams.get("conta") === "excluida";
+  const passwordReset = searchParams.get("senha") === "redefinida";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [choices, setChoices] = useState<AccountRole[] | null>(null);
@@ -118,6 +119,12 @@ function LoginForm(): JSX.Element {
         </Alert>
       )}
 
+      {passwordReset && (
+        <Alert tone="success" title="Senha redefinida">
+          Agora é só entrar com a senha nova.
+        </Alert>
+      )}
+
       <form className="form" onSubmit={handleSubmit}>
         <Field id="email" label="E-mail">
           <input
@@ -139,6 +146,9 @@ function LoginForm(): JSX.Element {
             onChange={(e) => setPassword(e.target.value)}
           />
         </Field>
+        <p className="text-sm" style={{ marginTop: "calc(-1 * var(--space-2))" }}>
+          <Link href="/esqueci-senha">Esqueci minha senha</Link>
+        </p>
 
         {error && <Alert tone="error">{error}</Alert>}
 

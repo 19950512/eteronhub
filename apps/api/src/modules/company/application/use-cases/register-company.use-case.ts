@@ -3,6 +3,8 @@ import {
   ConsentLog,
   RequestContext,
 } from "../../../../shared-kernel/application/consent-log.port";
+import { registrationConfirmationEmail } from "../../../../shared-kernel/application/account-emails";
+import { Mailer } from "../../../../shared-kernel/application/mailer.port";
 import { PasswordHasher } from "../../../../shared-kernel/application/password-hasher.port";
 import { Cnpj } from "../../../../shared-kernel/domain/cnpj.vo";
 import { Email } from "../../../../shared-kernel/domain/email.vo";
@@ -11,7 +13,12 @@ import {
   LegalConsentInput,
 } from "../../../../shared-kernel/domain/legal-consent.vo";
 import { Password } from "../../../../shared-kernel/domain/password.vo";
-import { CONSENT_LOG, PASSWORD_HASHER } from "../../../../shared-kernel/tokens";
+import {
+  CONSENT_LOG,
+  MAILER,
+  PASSWORD_HASHER,
+  WEB_APP_URL,
+} from "../../../../shared-kernel/tokens";
 import { COMPANY_REPOSITORY } from "../../company.tokens";
 import { Company } from "../../domain/company.entity";
 import { CnpjAlreadyRegisteredError, EmailAlreadyRegisteredError } from "../errors";
@@ -37,6 +44,8 @@ export class RegisterCompanyUseCase {
     @Inject(COMPANY_REPOSITORY) private readonly companyRepository: CompanyRepository,
     @Inject(PASSWORD_HASHER) private readonly passwordHasher: PasswordHasher,
     @Inject(CONSENT_LOG) private readonly consentLog: ConsentLog,
+    @Inject(MAILER) private readonly mailer: Mailer,
+    @Inject(WEB_APP_URL) private readonly webAppUrl: string,
   ) {}
 
   async execute(input: RegisterCompanyInput): Promise<RegisterCompanyOutput> {
@@ -76,6 +85,16 @@ export class RegisterCompanyUseCase {
       context: input.context,
     });
     await this.companyRepository.save(company);
+
+    // why: sem await — o cadastro não espera o SMTP; o Mailer nunca rejeita.
+    void this.mailer.send(
+      registrationConfirmationEmail({
+        to: email.value,
+        name: company.nomeFantasia ?? company.razaoSocial,
+        kind: "COMPANY",
+        webAppUrl: this.webAppUrl,
+      }),
+    );
 
     return { companyId: company.id };
   }
